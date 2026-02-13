@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Three Targets</title>
+    <style>
+        :root {
+            --bg-body: #1a1a2e;
+            --bg-panel: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --primary: #4ecca3;
+
+            --red-main: #ff6b6b;
+            --red-bg: rgba(255, 107, 107, 0.2);
+
+            --yellow-main: #feca57;
+            --yellow-bg: rgba(254, 202, 87, 0.2);
+
+            --green-main: #1dd1a1;
+            --green-bg: rgba(29, 209, 161, 0.2);
+
+            --grid-bg: #16213e;
+            --cell-empty: rgba(255, 255, 255, 0.05);
+            --cell-filled: #0f3460;
+
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg-body);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            gap: 16px;
+        }
+
+        /* COMMANDERS UI */
+        .commanders {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+            height: 100px;
+        }
+
+        .commander {
+            flex: 1;
+            background: var(--bg-panel);
+            border-radius: var(--radius);
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .commander.red {
+            border-color: var(--red-main);
+            background: var(--red-bg);
+        }
+
+        .commander.yellow {
+            border-color: var(--yellow-main);
+            background: var(--yellow-bg);
+        }
+
+        .commander.green {
+            border-color: var(--green-main);
+            background: var(--green-bg);
+        }
+
+        .avatar {
+            font-size: 24px;
+            background: rgba(0, 0, 0, 0.3);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .commander.red .progress-fill {
+            background: var(--red-main);
+        }
+
+        .commander.yellow .progress-fill {
+            background: var(--yellow-main);
+        }
+
+        .commander.green .progress-fill {
+            background: var(--green-main);
+        }
+
+        .score-badge {
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* GAME BOARD */
+        .board-wrapper {
+            width: 100%;
+            aspect-ratio: 1;
+            background: var(--grid-bg);
+            border-radius: var(--radius);
+            padding: 8px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            gap: 4px;
+            width: 100%;
+            height: 100%;
+        }
+
+        .cell {
+            background: var(--cell-empty);
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .cell.filled {
+            background: var(--cell-filled);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+        }
+
+        .cell.filled::after {
+            content: '';
+            position: absolute;
+            inset: 2px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), transparent);
+            border-radius: 2px;
+        }
+
+        .cell.preview {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .cell.invalid {
+            background: rgba(255, 80, 80, 0.2);
+        }
+
+        /* MOLES */
+        .mole-layer {
+            position: absolute;
+            inset: 8px;
+            pointer-events: none;
+        }
+
+        .mole {
+            position: absolute;
+            width: 12.5%;
+            height: 12.5%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: transform 0.2s;
+            z-index: 10;
+        }
+
+        .mole span {
+            filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.3));
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-4px);
+            }
+        }
+
+        /* PIECES */
+        .pieces-area {
+            flex: 1;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 0;
+        }
+
+        .piece-slot {
+            flex: 1;
+            background: var(--bg-panel);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .piece {
+            display: grid;
+            gap: 2px;
+            touch-action: none;
+        }
+
+        .p-block {
+            width: 18px;
+            height: 18px;
+            background: var(--primary);
+            border-radius: 4px;
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        .p-block.red {
+            background: var(--red-main);
+        }
+
+        .p-block.yellow {
+            background: var(--yellow-main);
+        }
+
+        .p-block.green {
+            background: var(--green-main);
+        }
+
+        /* DRAG GHOST */
+        .drag-ghost {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+            display: grid;
+            gap: 2px;
+            opacity: 0.8;
+            transform: scale(1.1);
+        }
+
+        .drag-ghost .p-block {
+            width: 40px;
+            /* Scaled to board size approx */
+            height: 40px;
+        }
+
+        /* OVERLAY */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        button {
+            background: var(--primary);
+            border: none;
+            padding: 12px 32px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #000;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="commanders">
+            <div class="commander red">
+                <div class="avatar">👹</div>
+                <div class="score-badge"><span id="score-red">0</span>/10</div>
+                <div class="progress-track">
+                    <div id="bar-red" class="progress-fill"></div>
+                </div>
+            </div>
+            <div class="commander yellow">
+                <div class="avatar">🐯</div>
+                <div class="score-badge"><span id="score-yellow">0</span>/10</div>
+                <div class="progress-track">
+                    <div id="bar-yellow" class="progress-fill"></div>
+                </div>
+            </div>
+            <div class="commander green">
+                <div class="avatar">🐸</div>
+                <div class="score-badge"><span id="score-green">0</span>/10</div>
+                <div class="progress-track">
+                    <div id="bar-green" class="progress-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="board-wrapper">
+            <div class="grid" id="grid"></div>
+            <div class="mole-layer" id="mole-layer"></div>
+        </div>
+
+        <div class="pieces-area" id="pieces-area"></div>
+    </div>
+
+    <div id="overlay" class="overlay hidden">
+        <h1 id="end-title">Mission Complete!</h1>
+        <button onclick="location.reload()">Replay</button>
+    </div>
+
+    <script>
+        // GAME CONSTANTS
+        const GRID_SIZE = 8;
+        const GOAL = 10;
+        const MOLE_TYPES = ['red', 'yellow', 'green'];
+        const EMOJIS = { red: '👹', yellow: '🐯', green: '🐸' };
+
+        // STATE
+        let grid = Array(GRID_SIZE).fill().map(() => Array(GRID_SIZE).fill(0));
+        let moles = [];
+        let progress = { red: 0, yellow: 0, green: 0 };
+        let gameActive = true;
+
+        // REFS
+        const gridEl = document.getElementById('grid');
+        const moleLayer = document.getElementById('mole-layer');
+        const piecesArea = document.getElementById('pieces-area');
+
+        // SHAPES
+        const SHAPES = [
+            { s: [[1, 1], [1, 1]], w: 2, h: 2 },
+            { s: [[1]], w: 1, h: 1 },
+            { s: [[1, 1, 1, 1]], w: 4, h: 1 },
+            { s: [[1], [1], [1], [1]], w: 1, h: 4 },
+            { s: [[1, 1, 1], [0, 1, 0]], w: 3, h: 2 }, // T
+            { s: [[1, 1, 0], [0, 1, 1]], w: 3, h: 2 }, // Z
+            { s: [[1, 0, 0], [1, 1, 1]], w: 3, h: 2 }  // L
+        ];
+
+        // INIT
+        function init() {
+            // Build Grid
+            gridEl.innerHTML = '';
+            for (let r = 0; r < GRID_SIZE; r++) {
+                for (let c = 0; c < GRID_SIZE; c++) {
+                    const d = document.createElement('div');
+                    d.className = 'cell';
+                    d.id = `c-${r}-${c}`;
+                    gridEl.appendChild(d);
+                }
+            }
+            spawnMoles(3);
+            generatePieces();
+        }
+
+        // MOLE LOGIC
+        function spawnMoles(count) {
+            if (moles.length >= 5) return;
+
+            for (let i = 0; i < count; i++) {
+                let r, c;
+                let attempts = 0;
+                do {
+                    r = Math.floor(Math.random() * GRID_SIZE);
+                    c = Math.floor(Math.random() * GRID_SIZE);
+                    attempts++;
+                } while ((grid[r][c] || moles.some(m => m.r === r && m.c === c)) && attempts < 50);
+
+                if (attempts < 50) {
+                    const type = MOLE_TYPES[Math.floor(Math.random() * MOLE_TYPES.length)];
+                    createMole(r, c, type);
+                }
+            }
+        }
+
+        function createMole(r, c, type) {
+            const el = document.createElement('div');
+            el.className = 'mole';
+            el.style.left = (c * 12.5) + '%';
+            el.style.top = (r * 12.5) + '%';
+            el.innerHTML = `<span>${EMOJIS[type]}</span>`;
+            moleLayer.appendChild(el);
+            moles.push({ r, c, type, el });
+        }
+
+        // PIANO GENERATION
+        function generatePieces() {
+            piecesArea.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                const slot = document.createElement('div');
+                slot.className = 'piece-slot';
+                const shape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+                const piece = createPiece(shape);
+                slot.appendChild(piece);
+                piecesArea.appendChild(slot);
+            }
+        }
+
+        function createPiece(shapeObj) {
+            const el = document.createElement('div');
+            el.className = 'piece';
+            const cols = shapeObj.s[0].length;
+            el.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+
+            // Randomly assign a color hint? Or just neutral
+            // For now neutral primary color
+
+            shapeObj.s.forEach(row => {
+                row.forEach(val => {
+                    const b = document.createElement('div');
+                    b.className = val ? 'p-block' : 'p-block empty';
+                    if (!val) b.style.opacity = 0;
+                    el.appendChild(b);
+                });
+            });
+
+            // Drag Logic
+            enableDrag(el, shapeObj);
+            return el;
+        }
+
+        // DRAG & DROP SYSTEM
+        let dragGhost = null;
+        let currentDrag = null;
+
+        function enableDrag(el, shapeObj) {
+            const handleStart = (e) => {
+                if (!gameActive) return;
+                e.preventDefault();
+                const touch = e.touches ? e.touches[0] : e;
+                const rect = el.getBoundingClientRect();
+
+                currentDrag = {
+                    el,
+                    shape: shapeObj.s,
+                    rows: shapeObj.s.length,
+                    cols: shapeObj.s[0].length,
+                    offsetX: touch.clientX - rect.left,
+                    offsetY: touch.clientY - rect.top
+                };
+
+                // Create Ghost
+                dragGhost = el.cloneNode(true);
+                dragGhost.className = 'drag-ghost';
+                dragGhost.style.width = rect.width + 'px';
+                document.body.appendChild(dragGhost);
+
+                updateGhost(touch.clientX, touch.clientY);
+                el.style.opacity = 0.5;
+            };
+
+            el.addEventListener('mousedown', handleStart);
+            el.addEventListener('touchstart', handleStart, { passive: false });
+        }
+
+        window.addEventListener('mousemove', handleMove);
+        window.addEventListener('touchmove', handleMove, { passive: false });
+        window.addEventListener('mouseup', handleEnd);
+        window.addEventListener('touchend', handleEnd);
+
+        function handleMove(e) {
+            if (!currentDrag) return;
+            e.preventDefault(); // Prevent scroll
+            const touch = e.touches ? e.touches[0] : e;
+            updateGhost(touch.clientX, touch.clientY);
+            checkHover(touch.clientX, touch.clientY);
+        }
+
+        function handleEnd(e) {
+            if (!currentDrag) return;
+            const touch = e.changedTouches ? e.changedTouches[0] : e;
+
+            const placement = getPlacement(touch.clientX, touch.clientY);
+            if (placement && canPlace(placement.r, placement.c, currentDrag.shape)) {
+                placeBlock(placement.r, placement.c, currentDrag.shape);
+                currentDrag.el.parentElement.innerHTML = ''; // Remove from slot
+                if (isRoundClear()) {
+                    setTimeout(generatePieces, 200);
+                }
+            } else {
+                // Return anim?
+                currentDrag.el.style.opacity = 1;
+            }
+
+            if (dragGhost) dragGhost.remove();
+            dragGhost = null;
+            currentDrag = null;
+            clearPreviews();
+        }
+
+        function updateGhost(x, y) {
+            if (dragGhost && currentDrag) {
+                dragGhost.style.left = (x - currentDrag.offsetX) + 'px';
+                dragGhost.style.top = (y - currentDrag.offsetY - 50) + 'px'; // Lift it up a bit
+            }
+        }
+
+        // BOARD LOGIC
+        function getPlacement(x, y) {
+            const rect = gridEl.getBoundingClientRect();
+            const cellSize = rect.width / GRID_SIZE;
+
+            // Ghost center point logic could be better, but let's use top-left of finger
+            // Adjust for drag offset to find "true" center of piece under finger
+            // For simplicity: Map finger pos minus offset to grid
+
+            const boardX = x - rect.left - (currentDrag.offsetX) + (cellSize / 2); // slightly nudge
+            const boardY = y - rect.top - (currentDrag.offsetY) - 50 + (cellSize / 2);
+
+            const c = Math.floor(boardX / cellSize);
+            const r = Math.floor(boardY / cellSize);
+
+            return { r, c };
+        }
+
+        function checkHover(x, y) {
+            clearPreviews();
+            const p = getPlacement(x, y);
+            if (isValidCoord(p.r, p.c)) {
+                // Visualize
+                const shape = currentDrag.shape;
+                const valid = canPlace(p.r, p.c, shape);
+
+                shape.forEach((row, i) => {
+                    row.forEach((v, j) => {
+                        if (v) {
+                            const rr = p.r + i;
+                            const cc = p.c + j;
+                            if (isValidCoord(rr, cc)) {
+                                const cell = document.getElementById(`c-${rr}-${cc}`);
+                                cell.classList.add(valid ? 'preview' : 'invalid');
+                            }
+                        }
+                    });
+                });
+            }
+        }
+
+        function canPlace(r, c, shape) {
+            for (let i = 0; i < shape.length; i++) {
+                for (let j = 0; j < shape[i].length; j++) {
+                    if (shape[i][j]) {
+                        const rr = r + i;
+                        const cc = c + j;
+                        if (!isValidCoord(rr, cc) || grid[rr][cc]) return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        function placeBlock(r, c, shape) {
+            let molesHit = [];
+
+            shape.forEach((row, i) => {
+                row.forEach((v, j) => {
+                    if (v) {
+                        const rr = r + i;
+                        const cc = c + j;
+                        grid[rr][cc] = 1;
+                        document.getElementById(`c-${rr}-${cc}`).classList.add('filled');
+
+                        // Check mole hit
+                        const hitIdx = moles.findIndex(m => m.r === rr && m.c === cc);
+                        if (hitIdx !== -1) {
+                            molesHit.push(moles[hitIdx]);
+                            moles.splice(hitIdx, 1);
+                        }
+                    }
+                });
+            });
+
+            // Process Hits
+            molesHit.forEach(m => {
+                m.el.remove();
+                progress[m.type]++;
+                updateUI();
+            });
+
+            checkClearLines();
+            checkWin();
+
+            if (moles.length < 3) spawnMoles(2);
+        }
+
+        function checkClearLines() {
+            // Simple row/col clear logic
+            const fullRows = [];
+            const fullCols = [];
+
+            for (let r = 0; r < GRID_SIZE; r++) {
+                if (grid[r].every(v => v === 1)) fullRows.push(r);
+            }
+            for (let c = 0; c < GRID_SIZE; c++) {
+                if (grid.every(row => row[c] === 1)) fullCols.push(c);
+            }
+
+            if (fullRows.length || fullCols.length) {
+                // Visual clear delay would be nice, but instant for now to MVP
+                fullRows.forEach(r => {
+                    for (let c = 0; c < GRID_SIZE; c++) {
+                        clearCell(r, c);
+                    }
+                });
+                fullCols.forEach(c => {
+                    for (let r = 0; r < GRID_SIZE; r++) {
+                        clearCell(r, c);
+                    }
+                });
+            }
+        }
+
+        function clearCell(r, c) {
+            grid[r][c] = 0;
+            document.getElementById(`c-${r}-${c}`).classList.remove('filled');
+        }
+
+        function updateUI() {
+            ['red', 'yellow', 'green'].forEach(t => {
+                const p = Math.min(progress[t], GOAL);
+                document.getElementById(`score-${t}`).innerText = p;
+                document.getElementById(`bar-${t}`).style.width = (p / GOAL * 100) + '%';
+            });
+        }
+
+        function checkWin() {
+            if (progress.red >= GOAL && progress.yellow >= GOAL && progress.green >= GOAL) {
+                gameActive = false;
+                document.getElementById('overlay').classList.remove('hidden');
+            }
+        }
+
+        // HELPERS
+        function isValidCoord(r, c) {
+            return r >= 0 && c >= 0 && r < GRID_SIZE && c < GRID_SIZE;
+        }
+
+        function clearPreviews() {
+            document.querySelectorAll('.cell.preview, .cell.invalid').forEach(el => {
+                el.classList.remove('preview', 'invalid');
+            });
+        }
+
+        function isRoundClear() {
+            return piecesArea.innerHTML === '';
+        }
+
+        init();
+
+    </script>
+</body>
+
+</html>
