@@ -1,0 +1,243 @@
+:root {
+    --bg-color: #0d1117; /* Very dark blue/black */
+    --ui-bg: #161b22;
+    --grid-bg: #21262d;
+    --accent-color: #58a6ff;
+    --text-color: #f0f6fc;
+    --cell-size: 40px;
+    --gap: 4px;
+    
+    /* Neon Colors */
+    --color-1: #ff7b72; /* Red */
+    --color-2: #d2a8ff; /* Purple */
+    --color-3: #79c0ff; /* Blue */
+    --color-4: #7ee787; /* Green */
+    --color-5: #ffa657; /* Orange */
+    --color-6: #f2cc60; /* Yellow */
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+}
+
+body {
+    font-family: 'Outfit', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.game-container {
+    width: 100%;
+    max-width: 480px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+}
+
+header {
+    flex: 0 0 auto;
+    margin-bottom: 20px;
+}
+
+.score-board {
+    display: flex;
+    justify-content: Space-between;
+    gap: 20px;
+}
+
+.score-box {
+    background: var(--ui-bg);
+    border-radius: 12px;
+    padding: 10px 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    border: 1px solid #30363d;
+}
+
+.score-box .label {
+    font-size: 0.8rem;
+    color: #8b949e;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.score-box .value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-top: 5px;
+}
+
+main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.grid-container {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    gap: var(--gap);
+    background: var(--grid-bg);
+    padding: var(--gap);
+    border-radius: 8px;
+    width: fit-content;
+    box-shadow: 0 0 20px rgba(0,0,0,0.5);
+}
+
+.cell {
+    width: var(--cell-size);
+    height: var(--cell-size);
+    background-color: rgba(255,255,255,0.05); /* Slight tint for empty cells */
+    border-radius: 4px;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+/* Filled cell styles */
+.cell.filled {
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.2);
+}
+
+.cell.filled.c1 { background-color: var(--color-1); box-shadow: 0 0 10px var(--color-1); }
+.cell.filled.c2 { background-color: var(--color-2); box-shadow: 0 0 10px var(--color-2); }
+.cell.filled.c3 { background-color: var(--color-3); box-shadow: 0 0 10px var(--color-3); }
+.cell.filled.c4 { background-color: var(--color-4); box-shadow: 0 0 10px var(--color-4); }
+.cell.filled.c5 { background-color: var(--color-5); box-shadow: 0 0 10px var(--color-5); }
+.cell.filled.c6 { background-color: var(--color-6); box-shadow: 0 0 10px var(--color-6); }
+
+/* Animation classes */
+.cell.clearing {
+    animation: shrink 0.3s forwards;
+}
+
+@keyframes shrink {
+    to {
+        transform: scale(0);
+        opacity: 0;
+    }
+}
+
+footer {
+    flex: 0 0 auto;
+    height: 180px; /* Space for the dock */
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.block-dock {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background: var(--ui-bg);
+    border-radius: 16px;
+    padding: 10px;
+    border: 1px solid #30363d;
+}
+
+.block-preview {
+    width: 80px;
+    height: 80px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    /* Touch target area */
+}
+
+/* Mini blocks in dock */
+.mini-grid {
+    display: grid;
+    gap: 2px;
+}
+.mini-cell {
+    width: 15px;
+    height: 15px;
+    border-radius: 2px;
+}
+
+/* Modal */
+.modal {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+}
+.modal.hidden { display: none; }
+
+.modal-content {
+    background: var(--ui-bg);
+    padding: 40px;
+    border-radius: 16px;
+    text-align: center;
+    border: 1px solid var(--accent-color);
+    box-shadow: 0 0 30px rgba(88, 166, 255, 0.2);
+}
+.modal-content h2 {
+    font-size: 2rem;
+    margin-bottom: 20px;
+    color: var(--text-color);
+}
+.modal-content button {
+    background: var(--accent-color);
+    color: #fff;
+    border: none;
+    padding: 12px 30px;
+    font-size: 1.2rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    font-family: inherit;
+    margin-top: 20px;
+}
+
+/* Dragging Proxy */
+.drag-proxy {
+    position: fixed;
+    pointer-events: none;
+    z-index: 1000;
+    transform: translate(-50%, -50%); /* Center on finger/cursor */
+    opacity: 0.9;
+}
+.drag-proxy .mini-grid {
+    gap: 4px; /* Same gap as main grid */
+}
+.drag-proxy .mini-cell {
+    /* Scale up to match grid size approximately during drag, 
+       or use transform scale. 
+       Let's use JS to set explicit size if needed, 
+       or use CSS to map it to game grid size. 
+       Actually, standard Blast Block keeps size consistent or slightly larger.
+    */
+    width: 40px; /* Match main grid cell size */
+    height: 40px;
+    border-radius: 4px;
+}
+
+@media (min-width: 600px) {
+    :root {
+        --cell-size: 50px;
+    }
+}
