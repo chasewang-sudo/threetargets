@@ -8,7 +8,7 @@ const BLOCK_TYPES = [
     { id: '2x2', shape: [[1, 1], [1, 1]], color: 'c3' },
     { id: '3x1', shape: [[1, 1, 1]], color: 'c4' },
     { id: '1x3', shape: [[1], [1], [1]], color: 'c4' },
-    
+
     // L shapes
     { id: 'L2x2_1', shape: [[1, 0], [1, 1]], color: 'c5' },
     { id: 'L2x2_2', shape: [[0, 1], [1, 1]], color: 'c5' },
@@ -17,17 +17,14 @@ const BLOCK_TYPES = [
 
     // 3x3 L/J
     { id: 'L3x3_1', shape: [[1, 0, 0], [1, 0, 0], [1, 1, 1]], color: 'c6' },
-    
+
     // T shapes
     { id: 'T3x2', shape: [[1, 1, 1], [0, 1, 0]], color: 'c3' },
-    
-    // Plus
-    { id: 'Plus', shape: [[0, 1, 0], [1, 1, 1], [0, 1, 0]], color: 'c2' },
-    
+
+
     // 4x1, 5x1 
     { id: '4x1', shape: [[1, 1, 1, 1]], color: 'c1' },
     { id: '1x4', shape: [[1], [1], [1], [1]], color: 'c1' },
-    { id: '5x1', shape: [[1, 1, 1, 1, 1]], color: 'c6' },
 ];
 
 class Game {
@@ -39,24 +36,132 @@ class Game {
         this.isGameOver = false;
 
         this.ui = {
+            // Level Popup Elements
+            levelCloseBtn: document.getElementById('level-close-btn'),
+            levelPlayBtn: document.getElementById('level-play-btn'),
+            levelTitle: document.getElementById('level-title'),
+            levelIcon: document.getElementById('level-mode-icon'),
+
+            // Game Screen
+            gameScreen: document.getElementById('game-screen'),
+            backBtn: document.getElementById('game-back-btn'),
+            headerTree: document.getElementById('header-tree'),
             grid: document.getElementById('grid-container'),
             dock: document.getElementById('block-dock'),
-            score: document.getElementById('current-score'),
-            bestScore: document.getElementById('best-score'),
-            restartBtn: document.getElementById('restart-btn'),
+
+            // Tree Mode UI (V3 Simplified IDs)
+            growthFill: document.getElementById('growth-fill'),
+            bucketCount: document.getElementById('bucket-count-display'),
+            cashReward: document.getElementById('cash-reward'),
+            bonusReward: document.getElementById('bonus-reward'),
+            bonusContainer: document.getElementById('bonus-container'),
+            gameTimer: document.getElementById('game-timer'),
+            growthTip: document.getElementById('growth-tip'),
+
+            // Modal
             gameOverModal: document.getElementById('game-over-modal'),
-            finalScore: document.getElementById('final-score')
+            finalScore: document.getElementById('final-score'),
+            restartBtn: document.getElementById('restart-btn'),
+
+            // Screens
+            homeScreen: document.getElementById('home-screen'),
+            levelScreen: document.getElementById('level-screen'),
+
+            // Mode Cards
+            modeCards: document.querySelectorAll('.mode-card')
         };
 
+        this.currentMode = null;
         this.init();
     }
 
+    showGameOver(reason = "GAME OVER") {
+        this.isGameOver = true;
+        this.stopTimer();
+        this.ui.finalScore.innerText = this.currentMode === 'tree' ?
+            `获得奖励: $${(this.cash + this.bonus).toFixed(1)}` :
+            this.score;
+        this.ui.gameOverModal.querySelector('h2').innerText = reason;
+        this.ui.gameOverModal.classList.remove('hidden');
+    }
+
     init() {
-        this.ui.bestScore.innerText = this.bestScore;
-        this.ui.restartBtn.addEventListener('click', () => this.restart());
-        this.renderGrid();
-        this.spawnBlocks();
+        if (this.ui.bestScore) this.ui.bestScore.innerText = this.bestScore;
         this.attachGlobalInputListeners();
+
+        this.ui.backBtn.addEventListener('click', () => {
+            this.stopTimer();
+            this.ui.gameScreen.classList.add('hidden');
+            this.ui.homeScreen.classList.remove('hidden');
+        });
+
+        this.ui.levelCloseBtn.addEventListener('click', () => {
+            this.ui.levelScreen.classList.add('hidden');
+        });
+
+        this.ui.levelPlayBtn.addEventListener('click', () => {
+            this.startGame();
+        });
+
+        this.ui.restartBtn.addEventListener('click', () => {
+            this.restart();
+        });
+
+        this.ui.modeCards.forEach(card => {
+            card.addEventListener('click', () => {
+                const mode = card.dataset.mode;
+                this.currentMode = mode;
+                this.ui.levelTitle.innerText = card.querySelector('h2').innerText;
+                this.ui.levelIcon.innerText = card.querySelector('.icon').innerText;
+                this.ui.levelScreen.classList.remove('hidden');
+            });
+        });
+    }
+
+    backToHome() {
+        this.ui.gameScreen.classList.add('hidden');
+        this.ui.homeScreen.classList.remove('hidden');
+    }
+
+    showLevelPopup(mode) {
+        this.currentMode = mode;
+        this.ui.levelScreen.classList.remove('hidden', 'theme-mole', 'theme-knit', 'theme-tree', 'theme-flower');
+        this.ui.levelScreen.classList.add(`theme-${mode}`);
+
+        // Update content based on mode
+        const modeData = {
+            'mole': { title: 'Level 1', icon: '🐹' },
+            'knit': { title: 'Level 1', icon: '🧶' },
+            'tree': { title: 'Level 1', icon: '🌲' },
+            'flower': { title: 'Level 1', icon: '🌸' }
+        };
+
+        const data = modeData[mode] || modeData['mole'];
+        this.ui.levelTitle.innerText = data.title;
+        this.ui.levelIcon.innerText = data.icon;
+
+        this.ui.levelScreen.classList.remove('hidden');
+    }
+
+    startGame() {
+        this.ui.levelScreen.classList.add('hidden');
+        this.ui.homeScreen.classList.add('hidden');
+        this.ui.gameScreen.classList.remove('hidden');
+
+        // Show Header if it's tree mode
+        if (this.currentMode === 'tree') {
+            this.ui.headerTree.classList.remove('hidden');
+        } else {
+            this.ui.headerTree.classList.add('hidden');
+        }
+
+        // Force layout recalc
+        this.ui.gameScreen.offsetHeight;
+
+        // Initialize Game Logic with slight delay to ensure container has size
+        setTimeout(() => {
+            this.restart();
+        }, 50);
     }
 
     restart() {
@@ -65,20 +170,46 @@ class Game {
         this.isGameOver = false;
         this.ui.gameOverModal.classList.add('hidden');
         this.updateScore(0);
+
+        // Tree Mode Reset
+        this.buckets = 0;
+        this.cash = 0;
+        this.bonus = 0;
+        this.isGoalReached = false;
+
+        if (this.currentMode === 'tree') {
+            this.startTimer(180); // 3 minutes
+        }
+
+        this.updateGrowthBar();
+
+        // Ensure dock is cleared and ready
+        this.dockBlocks = [null, null, null];
+
         this.renderGrid();
         this.spawnBlocks();
     }
 
     renderGrid() {
         this.ui.grid.innerHTML = '';
-        for (let r = 0; r < GRID_SIZE; r++) {
-            for (let c = 0; c < GRID_SIZE; c++) {
+        for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
                 const cell = document.createElement('div');
                 cell.classList.add('cell');
                 cell.dataset.row = r;
                 cell.dataset.col = c;
-                if (this.grid[r][c]) {
-                    cell.classList.add('filled', this.grid[r][c]);
+                const cellData = this.grid[r][c];
+
+                if (cellData) {
+                    const colorClass = typeof cellData === 'string' ? cellData : cellData.color;
+                    cell.classList.add('filled', colorClass);
+
+                    if (cellData.hasBucket) {
+                        const bucket = document.createElement('span');
+                        bucket.classList.add('cell-bucket');
+                        bucket.innerText = '🪣';
+                        cell.appendChild(bucket);
+                    }
                 }
                 this.ui.grid.appendChild(cell);
             }
@@ -86,7 +217,9 @@ class Game {
     }
 
     spawnBlocks() {
+        console.log("Spawning blocks...");
         this.dockBlocks = [this.getRandomBlock(), this.getRandomBlock(), this.getRandomBlock()];
+        console.log("Dock blocks:", this.dockBlocks);
         this.renderDock();
         if (this.checkGameOver()) {
             this.showGameOver();
@@ -94,26 +227,42 @@ class Game {
     }
 
     getRandomBlock() {
-        const type = BLOCK_TYPES[Math.floor(Math.random() * BLOCK_TYPES.length)];
-        return { ...type }; // Copy
+        const index = Math.floor(Math.random() * BLOCK_TYPES.length);
+        const block = JSON.parse(JSON.stringify(BLOCK_TYPES[index]));
+
+        // 20% chance for tree mode blocks to have buckets
+        if (this.currentMode === 'tree') {
+            block.shape = block.shape.map(row => row.map(cell => {
+                if (cell === 1 && Math.random() < 0.2) {
+                    return { filled: 1, hasBucket: true };
+                }
+                return cell === 1 ? { filled: 1, hasBucket: false } : 0;
+            }));
+        }
+
+        return block;
     }
 
     renderDock() {
+        console.log("Rendering dock...");
         this.ui.dock.innerHTML = '';
         this.dockBlocks.forEach((block, index) => {
             const container = document.createElement('div');
             container.classList.add('block-preview');
-            
+
             if (block) {
+                console.log(`Rendering block ${index}:`, block);
                 const shapeEl = this.createMiniGrid(block, false);
                 container.appendChild(shapeEl);
-                
+
                 // Touch/Mouse Start Logic
                 const startHandler = (e) => this.handleDragStart(e, block, index, shapeEl);
                 container.addEventListener('mousedown', startHandler);
                 container.addEventListener('touchstart', startHandler, { passive: false });
+            } else {
+                console.log(`Block ${index} is null`);
             }
-            
+
             this.ui.dock.appendChild(container);
         });
     }
@@ -122,22 +271,32 @@ class Game {
         const shape = block.shape;
         const rows = shape.length;
         const cols = shape[0].length;
-        
+
         const wrapper = document.createElement('div');
         wrapper.classList.add('mini-grid');
-        wrapper.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
-        wrapper.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-        
+        wrapper.style.gridTemplateRows = `repeat(${rows}, auto)`;
+        wrapper.style.gridTemplateColumns = `repeat(${cols}, auto)`;
+
         // If it's a drag proxy, we want it to look exactly like on the grid
         // The CSS handles size mapping. Proxy cells are 40px, dock cells are small.
-        
+
         for (let r = 0; r < rows; r++) {
             for (let c = 0; c < cols; c++) {
                 const cell = document.createElement('div');
                 cell.classList.add('mini-cell');
-                if (shape[r][c]) {
+                const cellData = shape[r][c];
+                const isFilled = typeof cellData === 'object' ? cellData.filled : cellData;
+
+                if (isFilled) {
                     cell.classList.add('filled', block.color);
                     cell.style.opacity = '1';
+
+                    if (cellData.hasBucket) {
+                        const bucket = document.createElement('span');
+                        bucket.classList.add('cell-bucket');
+                        bucket.innerText = '🪣';
+                        cell.appendChild(bucket);
+                    }
                 } else {
                     cell.style.opacity = '0'; // Invisible placeholders
                 }
@@ -149,21 +308,23 @@ class Game {
 
     handleDragStart(e, block, index, originalEl) {
         e.preventDefault();
-        
+
         const touch = e.touches ? e.touches[0] : e;
-        
+
         // Create Drag Proxy
         const proxy = this.createMiniGrid(block, true);
         proxy.classList.add('drag-proxy');
         document.body.appendChild(proxy);
-        
+
         // Initial position
+        const DRAG_OFFSET_Y = 80; // Finger is 80px below the block
+
         const moveProxy = (x, y) => {
             proxy.style.left = x + 'px';
-            proxy.style.top = y + 'px';
+            proxy.style.top = (y - DRAG_OFFSET_Y) + 'px';
         };
         moveProxy(touch.clientX, touch.clientY);
-        
+
         // Hide original temporarily
         originalEl.style.opacity = '0.3';
 
@@ -174,22 +335,16 @@ class Game {
         const dragMove = (moveEvent) => {
             const moveTouch = moveEvent.touches ? moveEvent.touches[0] : moveEvent;
             moveProxy(moveTouch.clientX, moveTouch.clientY);
-            
-            // Highlight potential placement?
-            const { row, col } = this.getGridCellFromPoint(moveTouch.clientX, moveTouch.clientY);
-            // We need to offset row/col based on the shape center vs top-left logic?
-            // Actually, let's treat the finger as the "center" of the shape.
-            
+
+            // Magnetic Snapping Logic
+            const checkX = moveTouch.clientX;
+            const checkY = moveTouch.clientY - DRAG_OFFSET_Y;
+
             this.clearHighlights();
-            if (row !== null && col !== null) {
-                // Calculate top-left of shape relative to finger
-                // shape center is approx: Rows/2, Cols/2
-                const startR = row - Math.floor(block.shape.length / 2);
-                const startC = col - Math.floor(block.shape[0].length / 2);
-                
-                if (this.canPlace(block.shape, startR, startC)) {
-                    this.highlightPlacement(block.shape, startR, startC, block.color);
-                }
+            const placement = this.findNearestValidPlacement(block.shape, checkX, checkY);
+
+            if (placement) {
+                this.highlightPlacement(block.shape, placement.startR, placement.startC, block.color);
             }
         };
 
@@ -198,29 +353,27 @@ class Game {
             document.removeEventListener('mouseup', dragEnd);
             document.removeEventListener('touchmove', dragMove);
             document.removeEventListener('touchend', dragEnd);
-            
+
             proxy.remove();
             originalEl.style.opacity = '1';
 
             const endTouch = endEvent.changedTouches ? endEvent.changedTouches[0] : endEvent;
-            const { row, col } = this.getGridCellFromPoint(endTouch.clientX, endTouch.clientY);
-            
-            const startR = row - Math.floor(block.shape.length / 2);
-            const startC = col - Math.floor(block.shape[0].length / 2);
+            const checkX = endTouch.clientX;
+            const checkY = endTouch.clientY - DRAG_OFFSET_Y;
 
             this.clearHighlights();
 
-            if (row !== null && col !== null && this.canPlace(block.shape, startR, startC)) {
-                this.placeBlock(block.shape, startR, startC, block.color);
+            const placement = this.findNearestValidPlacement(block.shape, checkX, checkY);
+
+            if (placement) {
+                this.placeBlock(block, placement.startR, placement.startC);
                 this.dockBlocks[index] = null; // Remove from dock
                 this.renderDock();
-                
+
                 // Refill dock if empty
                 if (this.dockBlocks.every(b => b === null)) {
                     this.spawnBlocks();
                 } else {
-                    // Check game over only if dock is not empty (still have moves to make?)
-                    // Actually, check game over after every placement because existing dock pieces might not fit anymore
                     if (this.checkGameOver()) {
                         this.showGameOver();
                     }
@@ -237,30 +390,38 @@ class Game {
     getGridCellFromPoint(x, y) {
         // Get Grid metrics
         const rect = this.ui.grid.getBoundingClientRect();
-        if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) {
+
+        // Lenient snapping: Allow being slightly outside (e.g., 20px) and clamp to edge
+        const margin = 30;
+
+        if (x < rect.left - margin || x > rect.right + margin ||
+            y < rect.top - margin || y > rect.bottom + margin) {
             return { row: null, col: null };
         }
-        
-        // Calculate cell
-        const relX = x - rect.left;
-        const relY = y - rect.top;
-        
+
+        // Clamp coordinates to grid area
+        const clampedX = Math.max(rect.left, Math.min(rect.right - 1, x));
+        const clampedY = Math.max(rect.top, Math.min(rect.bottom - 1, y));
+
         // Each cell is (total width - gaps) / 8?
         // Easier: check elementFromPoint, but that might hit the proxy.
         // Math approach:
-        const col = Math.floor((relX / rect.width) * GRID_SIZE);
-        const row = Math.floor((relY / rect.height) * GRID_SIZE);
-        
+        const col = Math.floor(((clampedX - rect.left) / rect.width) * GRID_SIZE);
+        const row = Math.floor(((clampedY - rect.top) / rect.height) * GRID_SIZE);
+
         return { row, col };
     }
 
     canPlace(shape, startR, startC) {
         for (let r = 0; r < shape.length; r++) {
             for (let c = 0; c < shape[0].length; c++) {
-                if (shape[r][c]) {
+                const cellData = shape[r][c];
+                const isFilled = typeof cellData === 'object' ? cellData.filled : cellData;
+
+                if (isFilled) {
                     const gridR = startR + r;
                     const gridC = startC + c;
-                    
+
                     if (gridR < 0 || gridR >= GRID_SIZE || gridC < 0 || gridC >= GRID_SIZE) {
                         return false;
                     }
@@ -274,46 +435,155 @@ class Game {
     }
 
     highlightPlacement(shape, startR, startC, colorClass) {
+        this.clearHighlights();
+
+        // 1. Highlight block cells with Ghost effect
         for (let r = 0; r < shape.length; r++) {
             for (let c = 0; c < shape[0].length; c++) {
-                if (shape[r][c]) {
-                    const cell = this.ui.grid.children[(startR + r) * GRID_SIZE + (startC + c)];
-                    if (cell) {
-                        cell.style.backgroundColor = 'rgba(255,255,255,0.2)';
-                        cell.style.boxShadow = 'inset 0 0 5px white';
+                const cellData = shape[r][c];
+                const isFilled = typeof cellData === 'object' ? cellData.filled : cellData;
+                if (isFilled) {
+                    const gridR = startR + r;
+                    const gridC = startC + c;
+                    if (gridR >= 0 && gridR < GRID_SIZE && gridC >= 0 && gridC < GRID_SIZE) {
+                        const cell = this.ui.grid.children[gridR * GRID_SIZE + gridC];
+                        cell.classList.add('placement-ghost', colorClass);
                     }
                 }
             }
         }
+
+        // 2. Identify and highlight full lines (Keep previous logic but updated style)
+        const rowsToHighlight = [];
+        const colsToHighlight = [];
+
+        // Check Rows
+        for (let r = 0; r < GRID_SIZE; r++) {
+            let isFull = true;
+            for (let c = 0; c < GRID_SIZE; c++) {
+                // If it's already filled OR it will be filled by this placement ghost
+                const blockR = r - startR;
+                const blockC = c - startC;
+                const inBlockPos = (blockR >= 0 && blockR < shape.length && blockC >= 0 && blockC < shape[0].length);
+                const cellData = inBlockPos ? shape[blockR][blockC] : 0;
+                const inBlock = typeof cellData === 'object' ? cellData.filled : cellData;
+
+                if (!this.grid[r][c] && !inBlock) {
+                    isFull = false;
+                    break;
+                }
+            }
+            if (isFull) rowsToHighlight.push(r);
+        }
+
+        // Check Cols
+        for (let c = 0; c < GRID_SIZE; c++) {
+            let isFull = true;
+            for (let r = 0; r < GRID_SIZE; r++) {
+                const blockR = r - startR;
+                const blockC = c - startC;
+                const inBlockPos = (blockR >= 0 && blockR < shape.length && blockC >= 0 && blockC < shape[0].length);
+                const cellData = inBlockPos ? shape[blockR][blockC] : 0;
+                const inBlock = typeof cellData === 'object' ? cellData.filled : cellData;
+
+                if (!this.grid[r][c] && !inBlock) {
+                    isFull = false;
+                    break;
+                }
+            }
+            if (isFull) colsToHighlight.push(c);
+        }
+
+        // Apply highlights
+        rowsToHighlight.forEach(r => {
+            for (let c = 0; c < GRID_SIZE; c++) {
+                this.ui.grid.children[r * GRID_SIZE + c].classList.add('highlight-line');
+            }
+        });
+        colsToHighlight.forEach(c => {
+            for (let r = 0; r < GRID_SIZE; r++) {
+                this.ui.grid.children[r * GRID_SIZE + c].classList.add('highlight-line');
+            }
+        });
     }
 
     clearHighlights() {
         Array.from(this.ui.grid.children).forEach((cell, i) => {
             const r = Math.floor(i / GRID_SIZE);
             const c = i % GRID_SIZE;
-            if (!this.grid[r][c]) {
-                cell.style.backgroundColor = 'rgba(255,255,255,0.05)';
-                cell.style.boxShadow = 'none';
+
+            // 1. Remove preview specific classes
+            cell.classList.remove('highlight-line', 'placement-ghost');
+
+            // 2. Restore/Cleanup color classes based on grid state
+            const cellData = this.grid[r][c];
+            if (cellData) {
+                // If it's a real block, ensure it HAS its color class and no ghosting
+                const colorClass = typeof cellData === 'string' ? cellData : cellData.color;
+                // Only add if missing to avoid unnecessary DOM thrashing
+                if (!cell.classList.contains(colorClass)) {
+                    cell.classList.add(colorClass);
+                }
+            } else {
+                // If it's empty, remove all color classes (prevents ghost leak)
+                cell.classList.remove('c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7');
+                // Also reset inline styles if any (legacy fallback)
+                cell.style.backgroundColor = '';
+                cell.style.boxShadow = '';
             }
         });
     }
 
-    placeBlock(shape, startR, startC, color) {
-        // 1. Update Data
-        for (let r = 0; r < shape.length; r++) {
-            for (let c = 0; c < shape[0].length; c++) {
-                if (shape[r][c]) {
-                    this.grid[startR + r][startC + c] = color;
+    findNearestValidPlacement(shape, touchX, touchY) {
+        const rect = this.ui.grid.getBoundingClientRect();
+        const cellSize = rect.width / GRID_SIZE;
+
+        // Allowed threshold for snapping (approx 1.2 cells distance)
+        const threshold = cellSize * 1.2;
+
+        let bestPos = { row: null, col: null, dist: Infinity };
+
+        // We only scan a small area around the finger for performance, or scan whole grid since it's only 8x8
+        for (let r = -shape.length; r < GRID_SIZE; r++) {
+            for (let c = -shape[0].length; c < GRID_SIZE; c++) {
+                if (this.canPlace(shape, r, c)) {
+                    // Center of this shape implementation on grid
+                    const shapeCenterX = rect.left + (c + shape[0].length / 2) * cellSize;
+                    const shapeCenterY = rect.top + (r + shape.length / 2) * cellSize;
+
+                    const dist = Math.hypot(touchX - shapeCenterX, touchY - shapeCenterY);
+                    if (dist < threshold && dist < bestPos.dist) {
+                        bestPos = { row: r, col: c, dist: dist };
+                    }
                 }
             }
         }
-        
+
+        return bestPos.row !== null ? { startR: bestPos.row, startC: bestPos.col } : null;
+    }
+
+    placeBlock(block, startR, startC) {
+        const shape = block.shape;
+        // 1. Update Data
+        for (let r = 0; r < shape.length; r++) {
+            for (let c = 0; c < shape[0].length; c++) {
+                const cellData = shape[r][c];
+                const isFilled = typeof cellData === 'object' ? cellData.filled : cellData;
+                if (isFilled) {
+                    this.grid[startR + r][startC + c] = {
+                        color: block.color,
+                        hasBucket: cellData.hasBucket || false
+                    };
+                }
+            }
+        }
+
         // 2. Render immediately (to show placement)
         this.renderGrid();
-        
+
         // 3. Check for lines
         this.checkLines();
-        
+
         // 4. Update Score (Basic: 10 per block cell?)
         const blockCells = shape.flat().filter(x => x).length;
         this.updateScore(this.score + blockCells);
@@ -343,25 +613,33 @@ class Game {
         // Visual Clear Animation
         this.animateClear(rowsToClear, colsToClear);
 
-        // Update Data after animation delays (or instantly if just quick logic)
-        // For simplicity: Clear data, then re-render after short delay
+        // Update Data after animation delays
         setTimeout(() => {
+            const cellsToClear = new Set();
             rowsToClear.forEach(r => {
-                this.grid[r].fill(null);
+                for (let c = 0; c < GRID_SIZE; c++) cellsToClear.add(`${r},${c}`);
             });
             colsToClear.forEach(c => {
-                for (let r = 0; r < GRID_SIZE; r++) {
-                    this.grid[r][c] = null;
-                }
+                for (let r = 0; r < GRID_SIZE; r++) cellsToClear.add(`${r},${c}`);
             });
+
+            cellsToClear.forEach(pos => {
+                const [r, c] = pos.split(',').map(Number);
+                const cell = this.grid[r][c];
+                if (cell && cell.hasBucket) {
+                    this.collectBucket();
+                }
+                this.grid[r][c] = null;
+            });
+
             this.renderGrid();
-            
+
             // Scoring for lines
             const totalLines = rowsToClear.length + colsToClear.length;
             // Bonus for multi-line
-            const points = totalLines * 100 * totalLines; 
+            const points = totalLines * 100 * totalLines;
             this.updateScore(this.score + points);
-            
+
         }, 300); // Wait for CSS animation
     }
 
@@ -382,12 +660,144 @@ class Game {
 
     updateScore(newScore) {
         this.score = newScore;
-        this.ui.score.innerText = this.score;
+        if (this.ui.currentScore) this.ui.currentScore.innerText = this.score;
         if (this.score > this.bestScore) {
             this.bestScore = this.score;
-            this.ui.bestScore.innerText = this.bestScore;
+            if (this.ui.bestScore) this.ui.bestScore.innerText = this.bestScore;
             localStorage.setItem('blockBlastBest', this.bestScore);
         }
+    }
+
+    collectBucket() {
+        if (this.currentMode !== 'tree' || this.isGameOver) return;
+        this.buckets++;
+
+        // Reward Logic
+        if (this.buckets === 10) {
+            this.cash += 0.3;
+        } else if (this.buckets === 25) {
+            this.cash += 0.7; // Total $1.0
+        } else if (this.buckets === 50) {
+            this.bonus += this.cash; // Double!
+            this.isGoalReached = true;
+            this.showGrowthPopup("奖励翻倍！🎉");
+            this.showGoalReachedPrompt();
+        }
+
+        this.updateGrowthBar();
+    }
+
+    updateGrowthBar() {
+        if (this.currentMode !== 'tree') return;
+        this.ui.bucketCount.innerText = `${this.buckets}/50`;
+
+        // Progress bar percentage (cap at 50 buckets)
+        const progress = Math.min((this.buckets / 50) * 100, 100);
+        this.ui.growthFill.style.width = `${progress}%`;
+
+        this.ui.cashReward.innerText = this.cash.toFixed(1);
+        this.ui.bonusReward.innerText = this.bonus.toFixed(1);
+
+        if (this.bonus > 0) {
+            this.ui.bonusContainer.classList.remove('hidden');
+        } else {
+            this.ui.bonusContainer.classList.add('hidden');
+        }
+    }
+
+    startTimer(seconds) {
+        if (this.timerInterval) clearInterval(this.timerInterval);
+        this.timeLeft = seconds;
+        this.updateTimerDisplay();
+
+        this.timerInterval = setInterval(() => {
+            if (this.isGameOver) return;
+            this.timeLeft--;
+            this.updateTimerDisplay();
+
+            if (this.timeLeft <= 0) {
+                this.stopTimer();
+                this.showGameOver("Time's Up!");
+            }
+        }, 1000);
+    }
+
+    stopTimer() {
+        if (this.timerInterval) clearInterval(this.timerInterval);
+    }
+
+    updateTimerDisplay() {
+        if (!this.ui.gameTimer) return;
+        const mins = Math.floor(this.timeLeft / 60);
+        const secs = this.timeLeft % 60;
+        this.ui.gameTimer.innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+
+        if (this.timeLeft <= 10) {
+            this.ui.gameTimer.style.color = '#ff5252'; // Red warning
+        } else {
+            this.ui.gameTimer.style.color = '#ffeb3b';
+        }
+    }
+
+    showGrowthPopup(text) {
+        const tip = this.ui.growthTip;
+        if (!tip) return;
+        tip.innerText = text;
+        tip.classList.remove('hidden');
+
+        // Re-trigger animation
+        tip.style.animation = 'none';
+        tip.offsetHeight; // trigger reflow
+        tip.style.animation = null;
+
+        setTimeout(() => tip.classList.add('hidden'), 2000);
+    }
+
+    showGoalReachedPrompt() {
+        // Simple overlay/prompt to tell player they won but can continue
+        // We can reuse the game over modal structure but with different text
+        this.ui.finalScore.innerText = `你已让树木长成！获得 $${(this.cash + this.bonus).toFixed(1)} 奖励！`;
+        this.ui.gameOverModal.querySelector('h2').innerText = "目标达成！";
+        this.ui.restartBtn.innerText = "继续挑战";
+
+        const originalRestart = this.ui.restartBtn.onclick;
+        this.ui.restartBtn.onclick = () => {
+            this.ui.gameOverModal.classList.add('hidden');
+            // Restore original text and handler
+            this.ui.gameOverModal.querySelector('h2').innerText = "GAME OVER";
+            this.ui.restartBtn.innerText = "Play Again";
+            this.ui.restartBtn.onclick = originalRestart;
+        };
+
+        this.ui.gameOverModal.classList.remove('hidden');
+    }
+
+    checkGrowthStages() {
+        // Stage 1: 10 Buckets -> +$0.3
+        if (this.buckets === 10) {
+            this.reward += 0.3;
+            this.triggerGrowthEffect('Stage 1: Growing! 🌱 -> 🌳');
+        }
+        // Stage 2: 25 Buckets -> +$0.7
+        if (this.buckets === 25) {
+            this.reward += 0.7;
+            this.triggerGrowthEffect('Stage 2: Big Tree! 🌳');
+        }
+        // Stage 3: 50 Buckets -> Final Reward * 2
+        if (this.buckets === 50) {
+            this.reward *= 2;
+            this.triggerGrowthEffect('Stage 3: Blossoming! 🌸✨');
+        }
+        this.updateGrowthBar();
+    }
+
+    triggerGrowthEffect(msg) {
+        console.log(msg);
+        // Simple scale effect on tree fill
+        this.ui.growthFill.style.transform = 'scale(1.1)';
+        setTimeout(() => {
+            this.ui.growthFill.style.transform = 'scale(1)';
+        }, 300);
     }
 
     checkGameOver() {
@@ -406,7 +816,7 @@ class Game {
     canBlockBePlacedAnywhere(block) {
         const rows = block.shape.length;
         const cols = block.shape[0].length;
-        
+
         for (let r = 0; r <= GRID_SIZE - rows; r++) {
             for (let c = 0; c <= GRID_SIZE - cols; c++) {
                 if (this.canPlace(block.shape, r, c)) {
@@ -422,13 +832,13 @@ class Game {
         this.ui.finalScore.innerText = this.score;
         this.ui.gameOverModal.classList.remove('hidden');
     }
-    
+
     attachGlobalInputListeners() {
         // Prevent default touch behaviors (scrolling, zooming)
         document.body.addEventListener('touchmove', (e) => {
             if (e.target.closest('.block-preview') || e.target.closest('.game-container')) {
                 // e.preventDefault(); // handled in individual handlers
-             }
+            }
         }, { passive: false });
     }
 }
