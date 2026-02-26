@@ -627,7 +627,11 @@ class Game {
                 const [r, c] = pos.split(',').map(Number);
                 const cell = this.grid[r][c];
                 if (cell && cell.hasBucket) {
-                    this.collectBucket();
+                    if (this.currentMode === 'tree') {
+                        this.spawnFlyingBucket(r * GRID_SIZE + c);
+                    } else {
+                        this.collectBucket();
+                    }
                 }
                 this.grid[r][c] = null;
             });
@@ -685,6 +689,43 @@ class Game {
         }
 
         this.updateGrowthBar();
+    }
+
+    spawnFlyingBucket(cellIndex) {
+        const cell = this.ui.grid.children[cellIndex];
+        const rect = cell.getBoundingClientRect();
+        const target = document.querySelector('.bucket-pill .icon') || this.ui.bucketCount;
+        const targetRect = target.getBoundingClientRect();
+
+        const flying = document.createElement('div');
+        flying.className = 'flying-bucket';
+        flying.innerText = '🪣';
+        flying.style.left = `${rect.left + rect.width / 2 - 15}px`;
+        flying.style.top = `${rect.top + rect.height / 2 - 15}px`;
+        document.body.appendChild(flying);
+
+        // Calculate translate delta
+        const dx = (targetRect.left + targetRect.width / 2) - (rect.left + rect.width / 2);
+        const dy = (targetRect.top + targetRect.height / 2) - (rect.top + rect.height / 2);
+
+        // Trigger animation
+        requestAnimationFrame(() => {
+            flying.style.setProperty('--tx', `${dx}px`);
+            flying.style.setProperty('--ty', `${dy}px`);
+            flying.classList.add('animating');
+        });
+
+        // Collect and cleanup
+        setTimeout(() => {
+            this.collectBucket();
+            flying.remove();
+
+            // Subtle pulse on target
+            if (target) {
+                target.style.transform = 'scale(1.2)';
+                setTimeout(() => target.style.transform = 'scale(1)', 200);
+            }
+        }, 600);
     }
 
     updateGrowthBar() {
