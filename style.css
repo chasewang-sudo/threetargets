@@ -21,6 +21,10 @@
     /* Orange */
     --color-6: #f2cc60;
     /* Yellow */
+    --color-7: #ffb86c;
+    /* Peach/Orange */
+    --color-8: #bd93f9;
+    /* Lavender */
 }
 
 * {
@@ -757,6 +761,16 @@ main {
     box-shadow: 0 0 10px var(--color-6);
 }
 
+.filled.c7 {
+    background-color: var(--color-7);
+    box-shadow: 0 0 10px var(--color-7);
+}
+
+.filled.c8 {
+    background-color: var(--color-8);
+    box-shadow: 0 0 10px var(--color-8);
+}
+
 /* Animation classes */
 .cell.clearing {
     animation: shrink 0.3s forwards;
@@ -803,7 +817,11 @@ main {
 }
 
 .cell.placement-ghost.c7 {
-    background-color: rgba(100, 255, 255, 0.4) !important;
+    background-color: rgba(255, 184, 108, 0.4) !important;
+}
+
+.cell.placement-ghost.c8 {
+    background-color: rgba(189, 147, 249, 0.4) !important;
 }
 
 @keyframes shrink {

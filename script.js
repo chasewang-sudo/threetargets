@@ -1,31 +1,10 @@
-// Game Configuration
+// 游戏配置
 const GRID_SIZE = 8;
-const BLOCK_TYPES = [
-    // Simple shapes
-    { id: '1x1', shape: [[1]], color: 'c1' },
-    { id: '2x1', shape: [[1, 1]], color: 'c2' },
-    { id: '1x2', shape: [[1], [1]], color: 'c2' },
-    { id: '2x2', shape: [[1, 1], [1, 1]], color: 'c3' },
-    { id: '3x1', shape: [[1, 1, 1]], color: 'c4' },
-    { id: '1x3', shape: [[1], [1], [1]], color: 'c4' },
 
-    // L shapes
-    { id: 'L2x2_1', shape: [[1, 0], [1, 1]], color: 'c5' },
-    { id: 'L2x2_2', shape: [[0, 1], [1, 1]], color: 'c5' },
-    { id: 'L2x2_3', shape: [[1, 1], [1, 0]], color: 'c5' },
-    { id: 'L2x2_4', shape: [[1, 1], [0, 1]], color: 'c5' },
+// 内置方块形状字典（由块形.json生成）
+const BLOCK_SHAPE_DICT = { "1111001": { "shape": [[1]], "color": "c4" }, "1122003": { "shape": [[1, 1]], "color": "c2" }, "1212003": { "shape": [[1], [1]], "color": "c3" }, "1222009": { "shape": [[1, 0], [0, 1]], "color": "c6" }, "1222006": { "shape": [[0, 1], [1, 0]], "color": "c3" }, "1133007": { "shape": [[1, 1, 1]], "color": "c2" }, "1313007": { "shape": [[1], [1], [1]], "color": "c4" }, "1223007": { "shape": [[0, 1], [1, 1]], "color": "c3" }, "1223013": { "shape": [[1, 1], [0, 1]], "color": "c2" }, "1223014": { "shape": [[1, 1], [1, 0]], "color": "c3" }, "1223011": { "shape": [[1, 0], [1, 1]], "color": "c7" }, "1224015": { "shape": [[1, 1], [1, 1]], "color": "c3" }, "1234058": { "shape": [[1, 1, 1], [0, 1, 0]], "color": "c1" }, "1324046": { "shape": [[1, 0], [1, 1], [1, 0]], "color": "c4" }, "1234023": { "shape": [[0, 1, 0], [1, 1, 1]], "color": "c1" }, "1324029": { "shape": [[0, 1], [1, 1], [0, 1]], "color": "c1" }, "1234015": { "shape": [[0, 0, 1], [1, 1, 1]], "color": "c7" }, "1324053": { "shape": [[1, 1], [0, 1], [0, 1]], "color": "c4" }, "1234060": { "shape": [[1, 1, 1], [1, 0, 0]], "color": "c3" }, "1324043": { "shape": [[1, 0], [1, 0], [1, 1]], "color": "c1" }, "1234039": { "shape": [[1, 0, 0], [1, 1, 1]], "color": "c3" }, "1324023": { "shape": [[0, 1], [0, 1], [1, 1]], "color": "c2" }, "1234057": { "shape": [[1, 1, 1], [0, 0, 1]], "color": "c7" }, "1324058": { "shape": [[1, 1], [1, 0], [1, 0]], "color": "c2" }, "1234030": { "shape": [[0, 1, 1], [1, 1, 0]], "color": "c1" }, "1234051": { "shape": [[1, 1, 0], [0, 1, 1]], "color": "c1" }, "1324045": { "shape": [[1, 0], [1, 1], [0, 1]], "color": "c3" }, "1324030": { "shape": [[0, 1], [1, 1], [1, 0]], "color": "c2" }, "1333273": { "shape": [[1, 0, 0], [0, 1, 0], [0, 0, 1]], "color": "c5" }, "1333084": { "shape": [[0, 0, 1], [0, 1, 0], [1, 0, 0]], "color": "c5" }, "1144015": { "shape": [[1, 1, 1, 1]], "color": "c6" }, "1414015": { "shape": [[1], [1], [1], [1]], "color": "c2" }, "1326063": { "shape": [[1, 1], [1, 1], [1, 1]], "color": "c5" }, "1236063": { "shape": [[1, 1, 1], [1, 1, 1]], "color": "c4" }, "1155031": { "shape": [[1, 1, 1, 1, 1]], "color": "c4" }, "1515031": { "shape": [[1], [1], [1], [1], [1]], "color": "c1" }, "1335079": { "shape": [[0, 0, 1], [0, 0, 1], [1, 1, 1]], "color": "c5" }, "1335457": { "shape": [[1, 1, 1], [0, 0, 1], [0, 0, 1]], "color": "c5" }, "1335484": { "shape": [[1, 1, 1], [1, 0, 0], [1, 0, 0]], "color": "c4" }, "1335295": { "shape": [[1, 0, 0], [1, 0, 0], [1, 1, 1]], "color": "c4" }, "1339511": { "shape": [[1, 1, 1], [1, 1, 1], [1, 1, 1]], "color": "c6" } };
 
-    // 3x3 L/J
-    { id: 'L3x3_1', shape: [[1, 0, 0], [1, 0, 0], [1, 1, 1]], color: 'c6' },
-
-    // T shapes
-    { id: 'T3x2', shape: [[1, 1, 1], [0, 1, 0]], color: 'c3' },
-
-
-    // 4x1, 5x1 
-    { id: '4x1', shape: [[1, 1, 1, 1]], color: 'c1' },
-    { id: '1x4', shape: [[1], [1], [1], [1]], color: 'c1' },
-];
+// 关卡数据由 levels-data.js 内置，LEVELS_DATA 已在外部声明
 
 class Game {
     constructor() {
@@ -183,8 +162,30 @@ class Game {
 
         this.updateGrowthBar();
 
-        // Ensure dock is cleared and ready
+        // 关卡初始化
         this.dockBlocks = [null, null, null];
+        this.blockSeqIndex = 0;
+
+        // 选择当前关卡
+        this.currentLevel = null;
+        if (LEVELS_DATA && LEVELS_DATA.length > 0) {
+            // 若无关卡索引则从0开始
+            if (this.levelIndex === undefined) this.levelIndex = 0;
+            this.currentLevel = LEVELS_DATA[this.levelIndex % LEVELS_DATA.length];
+
+            // 解析 grid（每行一个8位整数的位图）
+            if (this.currentLevel.grid) {
+                const ig = this.currentLevel.grid;
+                for (let r = 0; r < 8; r++) {
+                    let rowVal = ig[r] || 0;
+                    for (let c = 0; c < 8; c++) {
+                        if ((rowVal >> (7 - c)) & 1) {
+                            this.grid[r][c] = { color: 'c7', hasBucket: false };
+                        }
+                    }
+                }
+            }
+        }
 
         this.renderGrid();
         this.spawnBlocks();
@@ -217,20 +218,42 @@ class Game {
     }
 
     spawnBlocks() {
-        console.log("Spawning blocks...");
-        this.dockBlocks = [this.getRandomBlock(), this.getRandomBlock(), this.getRandomBlock()];
-        console.log("Dock blocks:", this.dockBlocks);
+        this.dockBlocks = [this.getNextBlock(), this.getNextBlock(), this.getNextBlock()];
         this.renderDock();
         if (this.checkGameOver()) {
             this.showGameOver();
         }
     }
 
-    getRandomBlock() {
-        const index = Math.floor(Math.random() * BLOCK_TYPES.length);
-        const block = JSON.parse(JSON.stringify(BLOCK_TYPES[index]));
+    getNextBlock() {
+        // 优先从关卡 seq 按序取块
+        if (this.currentLevel && this.currentLevel.seq) {
+            const seq = this.currentLevel.seq;
+            if (this.blockSeqIndex < seq.length) {
+                const blockId = seq[this.blockSeqIndex++];
+                const template = BLOCK_SHAPE_DICT[blockId];
+                if (template) {
+                    const block = JSON.parse(JSON.stringify(template));
+                    block.id = blockId;
+                    return this._applyTreeMode(block);
+                }
+            } else {
+                // 本关 sequence 用完 → 进入下一关（关卡循环）
+                this.levelIndex = (this.levelIndex + 1) % LEVELS_DATA.length;
+                this.currentLevel = LEVELS_DATA[this.levelIndex];
+                this.blockSeqIndex = 0;
+                return this.getNextBlock();
+            }
+        }
+        // 兜底：随机从内置字典取块
+        const keys = Object.keys(BLOCK_SHAPE_DICT);
+        const key = keys[Math.floor(Math.random() * keys.length)];
+        const block = JSON.parse(JSON.stringify(BLOCK_SHAPE_DICT[key]));
+        block.id = key;
+        return this._applyTreeMode(block);
+    }
 
-        // 20% chance for tree mode blocks to have buckets
+    _applyTreeMode(block) {
         if (this.currentMode === 'tree') {
             block.shape = block.shape.map(row => row.map(cell => {
                 if (cell === 1 && Math.random() < 0.2) {
@@ -239,7 +262,6 @@ class Game {
                 return cell === 1 ? { filled: 1, hasBucket: false } : 0;
             }));
         }
-
         return block;
     }
 
