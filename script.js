@@ -1,31 +1,31 @@
 // Game Configuration
 const GRID_SIZE = 8;
-const BLOCK_TYPES = [
-    // Simple shapes
-    { id: '1x1', shape: [[1]], color: 'c1' },
-    { id: '2x1', shape: [[1, 1]], color: 'c2' },
-    { id: '1x2', shape: [[1], [1]], color: 'c2' },
-    { id: '2x2', shape: [[1, 1], [1, 1]], color: 'c3' },
-    { id: '3x1', shape: [[1, 1, 1]], color: 'c4' },
-    { id: '1x3', shape: [[1], [1], [1]], color: 'c4' },
+let globalBlockDict = {};
 
-    // L shapes
-    { id: 'L2x2_1', shape: [[1, 0], [1, 1]], color: 'c5' },
-    { id: 'L2x2_2', shape: [[0, 1], [1, 1]], color: 'c5' },
-    { id: 'L2x2_3', shape: [[1, 1], [1, 0]], color: 'c5' },
-    { id: 'L2x2_4', shape: [[1, 1], [0, 1]], color: 'c5' },
-
-    // 3x3 L/J
-    { id: 'L3x3_1', shape: [[1, 0, 0], [1, 0, 0], [1, 1, 1]], color: 'c6' },
-
-    // T shapes
-    { id: 'T3x2', shape: [[1, 1, 1], [0, 1, 0]], color: 'c3' },
-
-
-    // 4x1, 5x1 
-    { id: '4x1', shape: [[1, 1, 1, 1]], color: 'c1' },
-    { id: '1x4', shape: [[1], [1], [1], [1]], color: 'c1' },
-];
+async function loadGameData() {
+    try {
+        const blocksRes = await fetch('http://localhost:8080/api/blocks');
+        const blocksData = await blocksRes.json();
+        blocksData.figures.forEach(fig => {
+            const shape = [];
+            const cols = fig.size.x;
+            const rows = fig.size.y;
+            for (let r = 0; r < rows; r++) {
+                const rowObj = [];
+                for (let c = 0; c < cols; c++) {
+                    const pointIndex = r * cols + c;
+                    rowObj.push(fig.points[pointIndex].isActive ? 1 : 0);
+                }
+                shape.push(rowObj);
+            }
+            const colors = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'];
+            globalBlockDict[fig.id] = { id: fig.id, shape: shape, color: colors[parseInt(fig.id) % colors.length] };
+        });
+    } catch (e) {
+        console.error("Failed to load blocks", e);
+    }
+}
+loadGameData();
 
 class Game {
     constructor() {
@@ -94,6 +94,15 @@ class Game {
             this.ui.gameScreen.classList.add('hidden');
             this.ui.homeScreen.classList.remove('hidden');
         });
+
+        // Debug Toggle Add
+        const debugToggle = document.getElementById('debug-toggle-btn');
+        const debugCard = document.getElementById('debug-overlay');
+        if (debugToggle && debugCard) {
+            debugToggle.addEventListener('click', () => {
+                debugCard.classList.toggle('hidden');
+            });
+        }
 
         this.ui.levelCloseBtn.addEventListener('click', () => {
             this.ui.levelScreen.classList.add('hidden');
@@ -164,7 +173,7 @@ class Game {
         }, 50);
     }
 
-    restart() {
+    async restart() {
         this.grid = Array(GRID_SIZE).fill().map(() => Array(GRID_SIZE).fill(null));
         this.score = 0;
         this.isGameOver = false;
@@ -183,8 +192,39 @@ class Game {
 
         this.updateGrowthBar();
 
-        // Ensure dock is cleared and ready
         this.dockBlocks = [null, null, null];
+
+        try {
+            const seedRes = await fetch('http://localhost:8080/api/seed');
+            this.seedData = await seedRes.json();
+            this.blockSequenceIndex = 0;
+
+            // Debug panel update
+            const debugPanel = document.getElementById('debug-info');
+            if (debugPanel && this.seedData) {
+                debugPanel.innerHTML = `
+                    <p><strong>Hash:</strong> ${this.seedData.case_hash}</p>
+                    <p><strong>Difficulty:</strong> ${this.seedData.difficulty_lev}</p>
+                    <p><strong>Grid Diff:</strong> ${this.seedData.grid_difficulty}</p>
+                `;
+            }
+
+            if (this.seedData.initial_grid) {
+                for (let r = 0; r < 8; r++) {
+                    let rowVal = this.seedData.initial_grid[r];
+                    for (let c = 0; c < 8; c++) {
+                        if ((rowVal >> (7 - c)) & 1) {
+                            this.grid[r][c] = { color: 'c7', hasBucket: false };
+                        }
+                    }
+                }
+            }
+        } catch (e) {
+            console.error("Failed to load seed", e);
+            this.seedData = null;
+            const debugPanel = document.getElementById('debug-info');
+            if (debugPanel) debugPanel.innerHTML = '<p>Failed to load seed</p>';
+        }
 
         this.renderGrid();
         this.spawnBlocks();
@@ -218,7 +258,7 @@ class Game {
 
     spawnBlocks() {
         console.log("Spawning blocks...");
-        this.dockBlocks = [this.getRandomBlock(), this.getRandomBlock(), this.getRandomBlock()];
+        this.dockBlocks = [this.getNextBlock(), this.getNextBlock(), this.getNextBlock()];
         console.log("Dock blocks:", this.dockBlocks);
         this.renderDock();
         if (this.checkGameOver()) {
@@ -226,9 +266,17 @@ class Game {
         }
     }
 
-    getRandomBlock() {
-        const index = Math.floor(Math.random() * BLOCK_TYPES.length);
-        const block = JSON.parse(JSON.stringify(BLOCK_TYPES[index]));
+    getNextBlock() {
+        if (!this.seedData || !this.seedData.block_sequence || this.blockSequenceIndex >= this.seedData.block_sequence.length) {
+            const keys = Object.keys(globalBlockDict);
+            if (keys.length === 0) return null;
+            const block = JSON.parse(JSON.stringify(globalBlockDict[keys[Math.floor(Math.random() * keys.length)]]));
+            return block;
+        }
+        const seqItem = this.seedData.block_sequence[this.blockSequenceIndex++];
+        const baseBlock = globalBlockDict[seqItem.block_id];
+        if (!baseBlock) return null;
+        const block = JSON.parse(JSON.stringify(baseBlock));
 
         // 20% chance for tree mode blocks to have buckets
         if (this.currentMode === 'tree') {

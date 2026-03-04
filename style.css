@@ -21,6 +21,8 @@
     /* Orange */
     --color-6: #f2cc60;
     /* Yellow */
+    --color-7: #a5d6a7;
+    /* Teal/Greenish */
 }
 
 * {
@@ -372,6 +374,55 @@ body {
     position: relative;
     min-height: 80px;
     margin-bottom: 20px;
+}
+
+/* DEBUG STYLES */
+.debug-toggle-btn {
+    position: absolute;
+    bottom: 20px;
+    /* moved to bottom */
+    right: 20px;
+    background: #ff5252;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    font-size: 1.2rem;
+    z-index: 2000;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+.debug-overlay {
+    position: absolute;
+    bottom: 70px;
+    /* pop up from above the debug toggle button */
+    right: 20px;
+    background: rgba(0, 0, 0, 0.9);
+    border: 2px solid #ff5252;
+    border-radius: 12px;
+    padding: 15px;
+    z-index: 1999;
+    color: #fff;
+    width: 200px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+    font-size: 0.8rem;
+}
+
+.debug-overlay h4 {
+    margin-bottom: 10px;
+    color: #ffeb3b;
+    border-bottom: 1px solid #444;
+    padding-bottom: 5px;
+}
+
+.debug-overlay p {
+    margin-bottom: 4px;
+}
+
+.debug-overlay.hidden {
+    display: none !important;
 }
 
 .back-btn {
@@ -755,6 +806,11 @@ main {
 .filled.c6 {
     background-color: var(--color-6);
     box-shadow: 0 0 10px var(--color-6);
+}
+
+.filled.c7 {
+    background-color: var(--color-7);
+    box-shadow: 0 0 10px var(--color-7);
 }
 
 /* Animation classes */
