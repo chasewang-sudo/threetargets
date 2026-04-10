@@ -13,80 +13,82 @@ from typing import Dict, List, Optional, Tuple
 
 GRID_SIZE = 8
 TIME_LIMIT = 180.0
+GAME_MODE_MOLE = "mole"
+GAME_MODE_SCORE = "score"
+GAME_MODES = {GAME_MODE_MOLE, GAME_MODE_SCORE}
 MOLE_REWARD_RATE = 0.1
-MOLE_SPAWN_RATE = 0.40
-USE_MOLE_GUARDRAILS = False
-MOLE_MODE_GUARDRAILS = "guardrails"
-MOLE_MODE_FLAT = "flat"
-MOLE_MODE_SEGMENT_V3 = "segment_35_30_20_5"
-MOLE_MODE_SEGMENT_V4 = "segment_25_20_15_5"
-MOLE_MODE_SEGMENT_V5 = "segment_28_20_12_5"
-MOLE_MODE_SEGMENT_CUSTOM = "segment_custom"
-MOLE_MODE_UNIFORM_SMOOTH = "uniform_smooth"
-MOLE_MODE_UNIFORM_BALANCED = "uniform_balanced"
 MOLE_MODE_CONFIG_FIXED = "config_fixed"
 MOLE_MODE_CONFIG_FIXED_UNIFORM30 = "config_fixed_uniform30"
 MOLE_MODES = {
-    MOLE_MODE_GUARDRAILS,
-    MOLE_MODE_FLAT,
-    MOLE_MODE_SEGMENT_V3,
-    MOLE_MODE_SEGMENT_V4,
-    MOLE_MODE_SEGMENT_V5,
-    MOLE_MODE_SEGMENT_CUSTOM,
-    MOLE_MODE_UNIFORM_SMOOTH,
-    MOLE_MODE_UNIFORM_BALANCED,
     MOLE_MODE_CONFIG_FIXED,
     MOLE_MODE_CONFIG_FIXED_UNIFORM30,
 }
-MOLE_DISTRIBUTION_FLAT = "flat"
-MOLE_DISTRIBUTION_SEGMENT_V3 = "segment_35_30_20_5"
-MOLE_DISTRIBUTION_SEGMENT_V4 = "segment_25_20_15_5"
-MOLE_DISTRIBUTION_SEGMENT_V5 = "segment_28_20_12_5"
-MOLE_DISTRIBUTION_SEGMENT_CUSTOM = "segment_custom"
-MOLE_DISTRIBUTION_UNIFORM_SMOOTH = "uniform_smooth"
-MOLE_DISTRIBUTION_UNIFORM_BALANCED = "uniform_balanced"
-MOLE_DISTRIBUTION_CONFIG_FIXED = "config_fixed"
-UNIFORM_SMOOTH_RATE = 0.30
-UNIFORM_SMOOTH_WINDOW = 12
-UNIFORM_SMOOTH_MIN = 2
-UNIFORM_SMOOTH_MAX = 5
-DEFAULT_MOLE_DISTRIBUTION = MOLE_DISTRIBUTION_CONFIG_FIXED
 DEFAULT_MOLE_MODE = MOLE_MODE_CONFIG_FIXED
-FORCE_SECOND_BLOCK = False
-FORCE_ONE_MOLE_IN_FIRST_THREE = True
+DEFAULT_GAME_MODE = GAME_MODE_SCORE
 FIXED_RETURN_MULTIPLIER = 2.0
-DEFAULT_POLICY = "capture_greedy"
+DEFAULT_POLICY = "survival_mobility"
 POLICY_META = {
-    "capture_greedy": {"version": "V1", "name_zh": "抓鼠贪心"},
     "survival_mobility": {"version": "V2", "name_zh": "生存机动"},
     "lookahead_2ply": {"version": "V3", "name_zh": "双步前瞻"},
     "triplet_beam": {"version": "V4", "name_zh": "三块束搜索"},
+    "score_human": {"version": "H1", "name_zh": "普通人"},
+    "score_casual": {"version": "H2", "name_zh": "随缘玩家"},
+    "score_chain": {"version": "S1", "name_zh": "分数连消"},
+    "score_chain_v2": {"version": "S2", "name_zh": "分数续链"},
+    "score_chain_v3": {"version": "S3", "name_zh": "分数组束"},
 }
+SCORE_POLICIES = {"score_human", "score_casual", "score_chain", "score_chain_v2", "score_chain_v3"}
+DEFAULT_SCORE_POLICY = "score_chain_v3"
 POLICY_ALIASES = {
-    "capture_greedy": "capture_greedy",
-    "legacy": "capture_greedy",
     "survival_mobility": "survival_mobility",
     "improved": "survival_mobility",
     "lookahead_2ply": "lookahead_2ply",
     "latest": "lookahead_2ply",
     "triplet_beam": "triplet_beam",
+    "score_human": "score_human",
+    "score_casual": "score_casual",
+    "score_chain": "score_chain",
+    "score_chain_v2": "score_chain_v2",
+    "score_chain_v3": "score_chain_v3",
+    "human": "score_human",
+    "casual_human": "score_casual",
+    "messy": "score_casual",
+    "randomish": "score_casual",
+    "casual": "score_human",
+    "normal_score": "score_human",
+    "score": "score_chain_v3",
+    "score_mode": "score_chain_v3",
+    "chain_score": "score_chain_v3",
+    "score2": "score_chain_v2",
+    "score3": "score_chain_v3",
+    "chain_score_v2": "score_chain_v2",
+    "chain_score_v3": "score_chain_v3",
     "beam_triplet": "triplet_beam",
-    "抓鼠贪心": "capture_greedy",
     "生存机动": "survival_mobility",
     "双步前瞻": "lookahead_2ply",
     "三块束搜索": "triplet_beam",
-    "v1": "capture_greedy",
+    "普通人": "score_human",
+    "随缘玩家": "score_casual",
+    "瞎放玩家": "score_casual",
+    "分数连消": "score_chain",
+    "分数续链": "score_chain_v2",
+    "分数组束": "score_chain_v3",
+    "h1": "score_human",
+    "h2": "score_casual",
     "v2": "survival_mobility",
     "v3": "lookahead_2ply",
     "v4": "triplet_beam",
+    "s1": "score_chain",
+    "s2": "score_chain_v2",
+    "s3": "score_chain_v3",
 }
 
 ROOT_DIR = Path(__file__).resolve().parent
-MOLE_TEMPLATE_FILE = ROOT_DIR / "mole_spawn_templates.json"
-MOLE_TEMPLATE_FILE_UNIFORM30 = ROOT_DIR / "mole_spawn_templates_uniform30.json"
+SEED_MOLE_CONFIG_FILE = ROOT_DIR / "seed_moles_config.jsonl"
+SEED_MOLE_CONFIG_FILE_UNIFORM30 = ROOT_DIR / "seed_moles.jsonl"
 MOLE_FIGURE_FILE = ROOT_DIR / "mole_figure_config.json"
-_MOLE_TEMPLATE_CONFIG = None
-_MOLE_TEMPLATE_CONFIG_UNIFORM30 = None
+_SEED_MOLE_CONFIG = None
+_SEED_MOLE_CONFIG_UNIFORM30 = None
 _MOLE_POSITION_CONFIG = None
 _SEED_MOLE_PLAN_CACHE: Dict[Tuple, dict] = {}
 _SEED_CASES_CACHE: Dict[Tuple[str, int], List[dict]] = {}
@@ -137,16 +139,6 @@ BLOCK_FIGURES = [
 ]
 SHAPE_BY_ID = {x["id"]: x["s"] for x in BLOCK_FIGURES}
 
-MOLE_WHITELIST = {
-    "1224015", "1133007", "1313007", "1223007", "1223013", "1223014", "1223011",
-    "1234058", "1234023", "1324046", "1324029", "1234060", "1234039", "1234015",
-    "1234057", "1324043", "1324023", "1324053", "1324058",
-}
-MOLE_BLACKLIST = {
-    "1333273", "1333084", "1335079", "1335457", "1335484", "1335295", "1339511",
-    "1144015", "1414015", "1222009", "1222006",
-}
-
 
 @dataclass
 class Mole:
@@ -173,9 +165,36 @@ def parse_difficulty(seed_name: str) -> str:
     return "Easy" if token == "DE" else token
 
 
+def difficulty_rank(diff: str) -> int:
+    token = (diff or "").strip().upper()
+    if token == "EASY":
+        return 0
+    if token.startswith("D"):
+        try:
+            return int(token[1:])
+        except Exception:
+            return -1
+    if token.startswith("R"):
+        try:
+            return 100 + int(token[1:])
+        except Exception:
+            return 100
+    return -1
+
+
 def normalize_policy(policy: str) -> str:
     key = (policy or "").strip().lower()
     return POLICY_ALIASES.get(key, DEFAULT_POLICY)
+
+
+def policy_for_game_mode(policy: str, game_mode: str) -> str:
+    mode = resolve_game_mode(game_mode)
+    normalized = normalize_policy(policy)
+    if mode == GAME_MODE_SCORE:
+        return normalized if normalized in SCORE_POLICIES else DEFAULT_SCORE_POLICY
+    if normalized in SCORE_POLICIES:
+        return DEFAULT_POLICY
+    return normalized
 
 
 def policy_display_name(policy: str) -> str:
@@ -190,6 +209,8 @@ def build_seed_pool(seed_cases: List[dict], difficulty: str = "D5", prefer_uniqu
         filtered = [s for s in seed_cases if parse_difficulty(s.get("name", "")) != "Unknown"]
         if not filtered:
             filtered = list(seed_cases)
+    elif diff in (">6", "D7+", "GTE_D7"):
+        filtered = [s for s in seed_cases if difficulty_rank(parse_difficulty(s.get("name", ""))) >= 7]
     elif diff in ("EASY", "DE"):
         filtered = [s for s in seed_cases if parse_difficulty(s.get("name", "")) == "Easy"]
     else:
@@ -265,25 +286,42 @@ def deterministic_roll01(seq_index: int, salt: int = 0) -> float:
     return (x & 0xFFFFFFFF) / 4294967296.0
 
 
-def load_mole_template_config(mole_mode: str = MOLE_MODE_CONFIG_FIXED) -> dict:
-    global _MOLE_TEMPLATE_CONFIG, _MOLE_TEMPLATE_CONFIG_UNIFORM30
+def load_seed_mole_config(mole_mode: str = MOLE_MODE_CONFIG_FIXED) -> Dict[str, Dict[int, int]]:
+    global _SEED_MOLE_CONFIG, _SEED_MOLE_CONFIG_UNIFORM30
     if mole_mode == MOLE_MODE_CONFIG_FIXED_UNIFORM30:
-        if _MOLE_TEMPLATE_CONFIG_UNIFORM30 is not None:
-            return _MOLE_TEMPLATE_CONFIG_UNIFORM30
-        if MOLE_TEMPLATE_FILE_UNIFORM30.exists():
-            with MOLE_TEMPLATE_FILE_UNIFORM30.open("r", encoding="utf-8") as f:
-                _MOLE_TEMPLATE_CONFIG_UNIFORM30 = json.load(f)
-        else:
-            _MOLE_TEMPLATE_CONFIG_UNIFORM30 = {"templates": []}
-        return _MOLE_TEMPLATE_CONFIG_UNIFORM30
-    if _MOLE_TEMPLATE_CONFIG is not None:
-        return _MOLE_TEMPLATE_CONFIG
-    if MOLE_TEMPLATE_FILE.exists():
-        with MOLE_TEMPLATE_FILE.open("r", encoding="utf-8") as f:
-            _MOLE_TEMPLATE_CONFIG = json.load(f)
+        if _SEED_MOLE_CONFIG_UNIFORM30 is not None:
+            return _SEED_MOLE_CONFIG_UNIFORM30
+        path = SEED_MOLE_CONFIG_FILE_UNIFORM30
     else:
-        _MOLE_TEMPLATE_CONFIG = {"templates": []}
-    return _MOLE_TEMPLATE_CONFIG
+        if _SEED_MOLE_CONFIG is not None:
+            return _SEED_MOLE_CONFIG
+        path = SEED_MOLE_CONFIG_FILE
+
+    data: Dict[str, Dict[int, int]] = {}
+    if path.exists():
+        with path.open("r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                row = json.loads(line)
+                seed = str(row.get("seed", ""))
+                items = row.get("moles") or []
+                seq_map: Dict[int, int] = {}
+                for item in items:
+                    try:
+                        seq_s, pos_s = str(item).split(",", 1)
+                        seq_map[int(seq_s)] = int(pos_s)
+                    except Exception:
+                        continue
+                if seed:
+                    data[seed] = seq_map
+
+    if mole_mode == MOLE_MODE_CONFIG_FIXED_UNIFORM30:
+        _SEED_MOLE_CONFIG_UNIFORM30 = data
+        return _SEED_MOLE_CONFIG_UNIFORM30
+    _SEED_MOLE_CONFIG = data
+    return _SEED_MOLE_CONFIG
 
 
 def load_mole_position_config() -> Dict[str, Tuple[int, int]]:
@@ -311,31 +349,51 @@ def load_mole_position_config() -> Dict[str, Tuple[int, int]]:
     return _MOLE_POSITION_CONFIG
 
 
-def build_config_fixed_mole_plan(seed_case: dict, mole_mode: str = MOLE_MODE_CONFIG_FIXED) -> List[bool]:
+def point_index_to_pos(shape: List[List[int]], point_index: int) -> Optional[Tuple[int, int]]:
+    if point_index is None:
+        return None
+    h = len(shape)
+    w = len(shape[0]) if h else 0
+    if h <= 0 or w <= 0:
+        return None
+    if point_index < 0 or point_index >= (w * h):
+        return None
+    r = h - 1 - (point_index // w)
+    c = point_index % w
+    if 0 <= r < h and 0 <= c < w and shape[r][c]:
+        return (r, c)
+    return None
+
+
+def build_config_fixed_mole_plan(seed_case: dict, mole_mode: str = MOLE_MODE_CONFIG_FIXED) -> dict:
     block_ids = seed_case.get("blockIds") or []
     n = len(block_ids)
     if n <= 0:
-        return []
-    cfg = load_mole_template_config(mole_mode)
-    templates = cfg.get("templates") or []
-    if not templates:
-        return [False] * n
-    cycle_range = cfg.get("windowRange") or [0, 119]
-    cycle_len = max(1, int(cycle_range[1]) - int(cycle_range[0]) + 1)
-    seed_hash = stable_name_hash(seed_case.get("name", ""))
-    template = templates[seed_hash % len(templates)]
-    spawn_indices = {int(x) for x in (template.get("spawnIndices") or [])}
-    return [((i % cycle_len) in spawn_indices) for i in range(n)]
+        return {"has_mole": [], "mole_pos_by_seq": {}, "templateId": ""}
+    seed_name = str(seed_case.get("name", ""))
+    seq_map = load_seed_mole_config(mole_mode).get(seed_name, {})
+    has_mole = [False] * n
+    mole_pos_by_seq: Dict[int, Tuple[int, int]] = {}
+    for seq_index, point_index in seq_map.items():
+        if seq_index < 0 or seq_index >= n:
+            continue
+        shape_id = str(block_ids[seq_index])
+        shape = SHAPE_BY_ID.get(shape_id)
+        if not shape:
+            continue
+        pos = point_index_to_pos(shape, point_index)
+        if pos is None:
+            pos = get_configured_mole_pos(shape_id, shape)
+        if pos is None:
+            continue
+        has_mole[seq_index] = True
+        mole_pos_by_seq[seq_index] = pos
+    template_id = "seed_moles_uniform30" if mole_mode == MOLE_MODE_CONFIG_FIXED_UNIFORM30 else "seed_moles_config"
+    return {"has_mole": has_mole, "mole_pos_by_seq": mole_pos_by_seq, "templateId": template_id}
 
 
 def get_config_fixed_template_id(seed_case: dict, mole_mode: str = MOLE_MODE_CONFIG_FIXED) -> str:
-    cfg = load_mole_template_config(mole_mode)
-    templates = cfg.get("templates") or []
-    if not templates:
-        return ""
-    seed_hash = stable_name_hash(seed_case.get("name", ""))
-    template = templates[seed_hash % len(templates)]
-    return str(template.get("templateId") or "")
+    return "seed_moles_uniform30" if mole_mode == MOLE_MODE_CONFIG_FIXED_UNIFORM30 else "seed_moles_config"
 
 
 def get_configured_mole_pos(shape_id: str, shape: List[List[int]]) -> Optional[Tuple[int, int]]:
@@ -347,246 +405,29 @@ def get_configured_mole_pos(shape_id: str, shape: List[List[int]]) -> Optional[T
     valid = [(r, c) for r, row in enumerate(shape) for c, v in enumerate(row) if v]
     return valid[0] if valid else None
 
-
-def stable_name_hash(name: str) -> int:
-    x = 2166136261
-    for ch in name:
-        x ^= ord(ch)
-        x = (x * 16777619) & 0xFFFFFFFF
-    return x
-
-
-def get_mole_pattern_salt(multiplier: float) -> int:
-    if multiplier == 2:
-        return 0x2F6E2B1
-    if multiplier == 2.5:
-        return 0x5A31C9D
-    if multiplier == 3:
-        return 0x7CB4A11
-    return 0x1F123BB
-
-
 def count_active_cells(shape: List[List[int]]) -> int:
     return sum(v for row in shape for v in row)
 
 
-def is_mole_eligible(shape_id: str) -> bool:
-    return shape_id in MOLE_WHITELIST and shape_id not in MOLE_BLACKLIST
-
-
-def get_mole_spawn_rate_for_index(seq_index: int, base_rate: float, mode: str, segment_rates: Optional[Dict[str, float]] = None) -> float:
-    m = (mode or "").strip().lower()
-    if m == MOLE_DISTRIBUTION_UNIFORM_SMOOTH:
-        return UNIFORM_SMOOTH_RATE
-    if m == MOLE_DISTRIBUTION_SEGMENT_V3:
-        if seq_index <= 2:
-            return 1.0
-        if seq_index <= 29:
-            return 0.30
-        if seq_index <= 59:
-            return 0.25
-        if seq_index <= 89:
-            return 0.20
-        return 0.05
-    if m == MOLE_DISTRIBUTION_SEGMENT_V4:
-        if seq_index <= 2:
-            return 1.0
-        if seq_index <= 29:
-            return 0.25
-        if seq_index <= 59:
-            return 0.20
-        if seq_index <= 89:
-            return 0.15
-        return 0.05
-    if m == MOLE_DISTRIBUTION_SEGMENT_V5:
-        if seq_index <= 2:
-            return 1.0
-        if seq_index <= 29:
-            return 0.28
-        if seq_index <= 59:
-            return 0.20
-        if seq_index <= 89:
-            return 0.12
-        return 0.05
-    if m == MOLE_DISTRIBUTION_SEGMENT_CUSTOM:
-        rates = segment_rates or {}
-        r0_2 = min(1.0, max(0.0, float(rates.get("r0_2", 1.0))))
-        r3_29 = min(1.0, max(0.0, float(rates.get("r3_29", base_rate))))
-        r30_59 = min(1.0, max(0.0, float(rates.get("r30_59", base_rate))))
-        r60_89 = min(1.0, max(0.0, float(rates.get("r60_89", base_rate))))
-        r90p = min(1.0, max(0.0, float(rates.get("r90p", base_rate))))
-        if seq_index <= 2:
-            return r0_2
-        if seq_index <= 29:
-            return r3_29
-        if seq_index <= 59:
-            return r30_59
-        if seq_index <= 89:
-            return r60_89
-        return r90p
-    return base_rate
-
-
-def smooth_plan_by_window(
-    has_mole: List[bool],
-    eligible: List[bool],
-    seed_hash: int,
-    window_size: int,
-    low: int,
-    high: int,
-) -> List[bool]:
-    n = len(has_mole)
-    if n <= 0:
-        return []
-    plan = list(has_mole)
-    w = max(1, min(window_size, n))
-    low = max(0, min(low, w))
-    high = max(low, min(high, w))
-    tweak_salt = seed_hash ^ 0x27D4EB2F
-
-    def score(idx: int) -> float:
-        return deterministic_roll01(idx, tweak_salt)
-
-    max_iters = 8
-    for _ in range(max_iters):
-        changed = False
-        starts = range(0, n - w + 1) if n >= w else [0]
-        for start in starts:
-            end = start + w
-            window_indices = list(range(start, end))
-            count = sum(1 for i in window_indices if plan[i])
-            if count < low:
-                need = low - count
-                cands = [i for i in window_indices if eligible[i] and (not plan[i])]
-                cands.sort(key=lambda i: (-score(i), i))
-                for i in cands[:need]:
-                    plan[i] = True
-                    changed = True
-            elif count > high:
-                need = count - high
-                cands = [i for i in window_indices if eligible[i] and plan[i]]
-                cands.sort(key=lambda i: (score(i), i))
-                for i in cands[:need]:
-                    plan[i] = False
-                    changed = True
-        if not changed:
-            break
-    return plan
-
-
-def build_balanced_mole_plan(
-    block_ids: List[str],
-    base_rate: float,
-    use_mole_guardrails: bool,
-    seed_hash: int,
-) -> List[bool]:
-    n = len(block_ids)
-    if n <= 0:
-        return []
-    plan = [False] * n
-    eligible = [((not use_mole_guardrails) or is_mole_eligible(sid)) for sid in block_ids]
-    forced = 0
-    for i in range(min(3, n)):
-        if eligible[i]:
-            plan[i] = True
-            forced += 1
-
-    total_target = max(forced, round(n * base_rate))
-    placed = forced
-    gap = 0
-    salt = seed_hash ^ 0x6A09E667
-
-    eligible_suffix = [0] * (n + 1)
-    for i in range(n - 1, -1, -1):
-        eligible_suffix[i] = eligible_suffix[i + 1] + (1 if eligible[i] else 0)
-
-    for i in range(3, n):
-        if not eligible[i]:
-            gap += 1
-            continue
-        remaining_eligible = eligible_suffix[i]
-        remaining_target = max(0, total_target - placed)
-        base_p = remaining_target / remaining_eligible if remaining_eligible > 0 else 0.0
-
-        recent_start = max(0, i - 6)
-        recent_hits = sum(1 for x in plan[recent_start:i] if x)
-        expected_so_far = total_target * ((i + 1) / n)
-        deficit = expected_so_far - placed
-
-        adjusted = base_p
-        adjusted += min(0.18, max(0.0, gap - 2) * 0.035)
-        adjusted += max(-0.12, min(0.12, deficit * 0.03))
-        adjusted -= max(0.0, recent_hits - 1) * 0.06
-        adjusted = min(0.92, max(0.02, adjusted))
-
-        if gap >= 9:
-            adjusted = max(adjusted, 0.82)
-
-        roll = deterministic_roll01(i, salt)
-        if roll < adjusted:
-            plan[i] = True
-            placed += 1
-            gap = 0
-        else:
-            gap += 1
-
-    # Light correction so the realized density stays close to the configured rate.
-    desired = total_target
-    current = sum(1 for x in plan if x)
-    tweak_salt = seed_hash ^ 0x3C6EF372
-    if current < desired:
-        need = desired - current
-        cands = [i for i in range(3, n) if eligible[i] and not plan[i]]
-        cands.sort(key=lambda i: (-deterministic_roll01(i, tweak_salt), i))
-        for i in cands[:need]:
-            plan[i] = True
-    elif current > desired:
-        need = current - desired
-        cands = [i for i in range(3, n) if eligible[i] and plan[i]]
-        cands.sort(key=lambda i: (deterministic_roll01(i, tweak_salt), i))
-        for i in cands[:need]:
-            plan[i] = False
-    return plan
-
-
-def resolve_mole_mode(mole_mode: str) -> Tuple[bool, str]:
+def resolve_mole_mode(mole_mode: str) -> str:
     m = (mole_mode or "").strip().lower()
     if m not in MOLE_MODES:
         m = DEFAULT_MOLE_MODE
-    if m == MOLE_MODE_GUARDRAILS:
-        return True, MOLE_DISTRIBUTION_FLAT
-    if m == MOLE_MODE_SEGMENT_V3:
-        return False, MOLE_DISTRIBUTION_SEGMENT_V3
-    if m == MOLE_MODE_SEGMENT_V4:
-        return False, MOLE_DISTRIBUTION_SEGMENT_V4
-    if m == MOLE_MODE_SEGMENT_V5:
-        return False, MOLE_DISTRIBUTION_SEGMENT_V5
-    if m == MOLE_MODE_SEGMENT_CUSTOM:
-        return False, MOLE_DISTRIBUTION_SEGMENT_CUSTOM
-    if m == MOLE_MODE_UNIFORM_SMOOTH:
-        return False, MOLE_DISTRIBUTION_UNIFORM_SMOOTH
-    if m == MOLE_MODE_UNIFORM_BALANCED:
-        return False, MOLE_DISTRIBUTION_UNIFORM_BALANCED
-    if m == MOLE_MODE_CONFIG_FIXED:
-        return False, MOLE_DISTRIBUTION_CONFIG_FIXED
-    if m == MOLE_MODE_CONFIG_FIXED_UNIFORM30:
-        return False, MOLE_MODE_CONFIG_FIXED_UNIFORM30
-    return False, MOLE_DISTRIBUTION_FLAT
+    return m
 
 
-def build_seed_mole_plan(seed_case: dict, mole_spawn_rate: float, use_mole_guardrails: bool, mole_distribution: str, segment_rates: Optional[Dict[str, float]] = None) -> dict:
-    segment_rates = segment_rates or {}
+def resolve_game_mode(game_mode: str) -> str:
+    mode = (game_mode or "").strip().lower()
+    if mode not in GAME_MODES:
+        mode = DEFAULT_GAME_MODE
+    return mode
+
+
+def build_seed_mole_plan(seed_case: dict, mole_distribution: str) -> dict:
     cache_key = (
         seed_case.get("name", ""),
         tuple(seed_case.get("blockIds") or []),
-        round(float(mole_spawn_rate), 6),
-        bool(use_mole_guardrails),
         str(mole_distribution),
-        round(float(segment_rates.get("r0_2", 0.0)), 6),
-        round(float(segment_rates.get("r3_29", 0.0)), 6),
-        round(float(segment_rates.get("r30_59", 0.0)), 6),
-        round(float(segment_rates.get("r60_89", 0.0)), 6),
-        round(float(segment_rates.get("r90p", 0.0)), 6),
     )
     cached = _SEED_MOLE_PLAN_CACHE.get(cache_key)
     if cached is not None:
@@ -594,48 +435,10 @@ def build_seed_mole_plan(seed_case: dict, mole_spawn_rate: float, use_mole_guard
     block_ids = seed_case.get("blockIds") or []
     n = len(block_ids)
     if n <= 0:
-        return {"has_mole": [], "pos_roll": []}
-    if mole_distribution in {MOLE_DISTRIBUTION_CONFIG_FIXED, MOLE_MODE_CONFIG_FIXED_UNIFORM30}:
-        plan = {
-            "has_mole": build_config_fixed_mole_plan(seed_case, mole_distribution),
-            "pos_roll": [],
-            "templateId": get_config_fixed_template_id(seed_case, mole_distribution),
-        }
-        _SEED_MOLE_PLAN_CACHE[cache_key] = plan
-        return plan
-    seed_hash = stable_name_hash(seed_case.get("name", ""))
-    salt = seed_hash ^ 0x9E3779B9
-    pos_salt = seed_hash ^ 0x85EBCA6B
-    has_mole = [False] * n
-    eligible_flags = [False] * n
-    pos_roll = [0.0] * n
-    for i, sid in enumerate(block_ids):
-        rate_i = get_mole_spawn_rate_for_index(i, mole_spawn_rate, mole_distribution, segment_rates)
-        eligible = (not use_mole_guardrails) or is_mole_eligible(sid)
-        eligible_flags[i] = eligible
-        roll = deterministic_roll01(i, salt)
-        has_mole[i] = eligible and (roll < rate_i)
-        pos_roll[i] = deterministic_roll01(i, pos_salt)
-    if mole_distribution == MOLE_DISTRIBUTION_UNIFORM_SMOOTH:
-        for i in range(min(3, n)):
-            if eligible_flags[i]:
-                has_mole[i] = True
-        has_mole = smooth_plan_by_window(
-            has_mole,
-            eligible_flags,
-            seed_hash,
-            UNIFORM_SMOOTH_WINDOW,
-            UNIFORM_SMOOTH_MIN,
-            UNIFORM_SMOOTH_MAX,
-        )
-        for i in range(min(3, n)):
-            if eligible_flags[i]:
-                has_mole[i] = True
-    elif mole_distribution == MOLE_DISTRIBUTION_UNIFORM_BALANCED:
-        has_mole = build_balanced_mole_plan(block_ids, mole_spawn_rate, use_mole_guardrails, seed_hash)
-    elif mole_distribution in {MOLE_DISTRIBUTION_CONFIG_FIXED, MOLE_MODE_CONFIG_FIXED_UNIFORM30}:
-        has_mole = build_config_fixed_mole_plan(seed_case, mole_distribution)
-    plan = {"has_mole": has_mole, "pos_roll": pos_roll, "templateId": ""}
+        return {"has_mole": [], "templateId": ""}
+    plan = {
+        **build_config_fixed_mole_plan(seed_case, mole_distribution),
+    }
     _SEED_MOLE_PLAN_CACHE[cache_key] = plan
     return plan
 
@@ -657,6 +460,511 @@ def full_rows_cols(grid: List[List[int]]) -> Tuple[List[int], List[int]]:
     return rows, cols
 
 
+def simulate_score_mode(
+    seed_case: dict,
+    rng: random.Random,
+    action_seconds: float,
+    max_actions: int,
+    policy: str = DEFAULT_POLICY,
+    collect_trace: bool = False,
+) -> dict:
+    grid = [[0] * GRID_SIZE for _ in range(GRID_SIZE)]
+    initial = seed_case["initialGrid"]
+    for r in range(GRID_SIZE):
+        bits = initial[r] if r < len(initial) else 0
+        for c in range(GRID_SIZE):
+            grid[r][c] = 1 if ((bits >> (GRID_SIZE - 1 - c)) & 1) else 0
+
+    block_ids = seed_case["blockIds"]
+    if not block_ids:
+        raise ValueError(f"seed has empty sequence: {seed_case['name']}")
+
+    seq_cursor = 0
+    time_left = TIME_LIMIT
+    placed = 0
+    clear_events = 0
+    rows_cleared = 0
+    cols_cleared = 0
+    total_score = 0
+    placement_score = 0
+    clear_score = 0
+    streak_bonus_score = 0
+    streak = 0
+    turns_since_clear = 0
+    peak_streak = 0
+    trace = []
+
+    def next_piece_triplet() -> List[Optional[Piece]]:
+        nonlocal seq_cursor
+        pieces: List[Optional[Piece]] = []
+        for _ in range(3):
+            idx = seq_cursor % len(block_ids)
+            sid = block_ids[idx]
+            pieces.append(Piece(shape_id=sid, shape=SHAPE_BY_ID[sid], seq_index=seq_cursor, has_mole=False, mole_pos=None))
+            seq_cursor += 1
+        return pieces
+
+    def apply_shape_and_clear(base_grid: List[List[int]], shape: List[List[int]], rr: int, cc: int):
+        temp = [row[:] for row in base_grid]
+        for i, row in enumerate(shape):
+            for j, v in enumerate(row):
+                if v:
+                    temp[rr + i][cc + j] = 1
+        rows, cols = full_rows_cols(temp)
+        if rows or cols:
+            for r in rows:
+                for c in range(GRID_SIZE):
+                    temp[r][c] = 0
+            for c in cols:
+                for r in range(GRID_SIZE):
+                    temp[r][c] = 0
+        return temp, rows, cols
+
+    def has_any_placement(base_grid: List[List[int]], shape: List[List[int]]) -> bool:
+        for rr in range(GRID_SIZE):
+            for cc in range(GRID_SIZE):
+                if can_place(base_grid, shape, rr, cc):
+                    return True
+        return False
+
+    def move_points(fill_cells: int, line_count: int, current_streak: int, current_gap: int):
+        if line_count <= 0:
+            next_gap = current_gap + 1 if current_streak > 0 else 0
+            next_streak = 0 if (current_streak > 0 and next_gap >= 3) else current_streak
+            if next_streak == 0:
+                next_gap = 0
+            return {
+                "scored": fill_cells,
+                "next_streak": next_streak,
+                "next_gap": next_gap,
+                "base_place": fill_cells,
+                "base_clear": 0,
+                "bonus": 0,
+            }
+
+        base_place = fill_cells
+        base_clear = line_count * 10
+        multiplier = current_streak if current_streak > 0 else 1
+        scored = (base_place + base_clear) * multiplier
+        bonus = scored - base_place - base_clear
+        next_streak = current_streak + 1 if current_streak > 0 else 1
+        return {
+            "scored": scored,
+            "next_streak": next_streak,
+            "next_gap": 0,
+            "base_place": base_place,
+            "base_clear": base_clear,
+            "bonus": bonus,
+        }
+
+    def base_move_detail(base_grid: List[List[int]], pieces: List[Optional[Piece]], pick_idx: int, rr: int, cc: int, current_streak: int, current_gap: int):
+        p = pieces[pick_idx]
+        assert p is not None
+        fill = count_active_cells(p.shape)
+        temp, rows, cols = apply_shape_and_clear(base_grid, p.shape, rr, cc)
+        lines = len(rows) + len(cols)
+        scoring = move_points(fill, lines, current_streak, current_gap)
+        remain = [pp for idx, pp in enumerate(pieces) if idx != pick_idx and pp is not None]
+        fit_count = sum(1 for rp in remain if has_any_placement(temp, rp.shape))
+        free_after = sum(1 for r in range(GRID_SIZE) for c in range(GRID_SIZE) if temp[r][c] == 0)
+        near_rows = sum(1 for r in range(GRID_SIZE) if sum(temp[r][c] for c in range(GRID_SIZE)) == GRID_SIZE - 1)
+        near_cols = sum(1 for c in range(GRID_SIZE) if sum(temp[r][c] for r in range(GRID_SIZE)) == GRID_SIZE - 1)
+        open_rows = sum(1 for r in range(GRID_SIZE) if sum(temp[r][c] for c in range(GRID_SIZE)) >= GRID_SIZE - 2)
+        open_cols = sum(1 for c in range(GRID_SIZE) if sum(temp[r][c] for r in range(GRID_SIZE)) >= GRID_SIZE - 2)
+        bad_pockets = 0
+        for r in range(GRID_SIZE):
+            for c in range(GRID_SIZE):
+                if temp[r][c]:
+                    continue
+                exits = 0
+                for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nr, nc = r + dr, c + dc
+                    if 0 <= nr < GRID_SIZE and 0 <= nc < GRID_SIZE and temp[nr][nc] == 0:
+                        exits += 1
+                if exits <= 1:
+                    bad_pockets += 1
+        return {
+            "grid_after": temp,
+            "rows": rows,
+            "cols": cols,
+            "lines": lines,
+            "fill": fill,
+            "move_points": scoring["scored"],
+            "next_streak": scoring["next_streak"],
+            "next_gap": scoring["next_gap"],
+            "base_place": scoring["base_place"],
+            "base_clear": scoring["base_clear"],
+            "bonus": scoring["bonus"],
+            "free_after": free_after,
+            "fit_count": fit_count,
+            "near_lines": near_rows + near_cols,
+            "open_lines": open_rows + open_cols,
+            "bad_pockets": bad_pockets,
+        }
+
+    def score_survival(detail: dict) -> float:
+        return (
+            (detail["move_points"] * 16.0)
+            + (detail["lines"] * 140.0)
+            + (detail["fit_count"] * 80.0)
+            + detail["free_after"]
+            - (detail["fill"] * 1.5)
+        )
+
+    def score_chain(detail: dict, time_ratio: float, current_streak: int, current_gap: int) -> float:
+        early_phase = max(0.0, min(1.0, (time_ratio - 0.55) / 0.45))
+        late_phase = max(0.0, min(1.0, (0.45 - time_ratio) / 0.45))
+        streak_ready = 1 if detail["lines"] > 0 else 0
+        preserving_chain = 1 if current_streak > 0 and detail["lines"] > 0 else 0
+        breaking_chain = 1 if current_streak > 0 and current_gap >= 1 and detail["lines"] <= 0 else 0
+        urgent_rescue = 1 if current_streak > 0 and current_gap >= 2 and detail["lines"] > 0 else 0
+        urgent_drop = 1 if current_streak > 0 and current_gap >= 2 and detail["lines"] <= 0 else 0
+        fit_penalty = 1 if detail["fit_count"] == 0 else 0
+        return (
+            (detail["move_points"] * (15.5 + 5.0 * late_phase))
+            + (detail["lines"] * (170.0 + 120.0 * late_phase))
+            + (detail["bonus"] * (18.0 + 10.0 * late_phase))
+            + (detail["next_streak"] * (70.0 + 55.0 * late_phase) * streak_ready)
+            + (detail["near_lines"] * (140.0 + 40.0 * late_phase))
+            + (detail["open_lines"] * (40.0 + 22.0 * early_phase))
+            + (detail["fit_count"] * (76.0 + 18.0 * early_phase))
+            + (detail["free_after"] * (1.4 + 0.8 * early_phase))
+            + (preserving_chain * (150.0 + 110.0 * late_phase))
+            + (urgent_rescue * (240.0 + 180.0 * late_phase))
+            - (breaking_chain * (130.0 + 150.0 * late_phase))
+            - (urgent_drop * (260.0 + 180.0 * late_phase))
+            - (fit_penalty * (360.0 + 240.0 * early_phase))
+            - (detail["bad_pockets"] * (28.0 + 22.0 * early_phase))
+            - (detail["fill"] * 2.0)
+        )
+
+    def score_chain_v2(detail: dict, time_ratio: float, current_streak: int, current_gap: int) -> float:
+        early_phase = max(0.0, min(1.0, (time_ratio - 0.58) / 0.42))
+        late_phase = max(0.0, min(1.0, (0.42 - time_ratio) / 0.42))
+        streak_live = 1 if current_streak > 0 else 0
+        chain_hit = 1 if detail["lines"] > 0 else 0
+        urgent_keep = 1 if streak_live and current_gap >= 2 and chain_hit else 0
+        urgent_fail = 1 if streak_live and current_gap >= 2 and not chain_hit else 0
+        soft_fail = 1 if streak_live and current_gap == 1 and not chain_hit else 0
+        fit_dead = 1 if detail["fit_count"] == 0 else 0
+        line_setup = max(0, detail["near_lines"] - detail["lines"])
+        line_pressure = (detail["lines"] * 2) + detail["near_lines"] + (detail["open_lines"] * 0.35)
+        board_safety = (detail["fit_count"] * 92.0) + (detail["free_after"] * (1.8 + 0.9 * early_phase))
+        return (
+            (detail["move_points"] * (17.0 + 7.5 * late_phase))
+            + (detail["bonus"] * (24.0 + 13.0 * late_phase))
+            + (detail["next_streak"] * (88.0 + 72.0 * late_phase) * chain_hit)
+            + (line_pressure * (118.0 + 48.0 * late_phase))
+            + (line_setup * (96.0 + 28.0 * early_phase))
+            + board_safety
+            + (chain_hit * (120.0 + 90.0 * late_phase))
+            + (urgent_keep * (320.0 + 180.0 * late_phase))
+            - (soft_fail * (120.0 + 80.0 * late_phase))
+            - (urgent_fail * (360.0 + 240.0 * late_phase))
+            - (fit_dead * (420.0 + 280.0 * early_phase))
+            - (detail["bad_pockets"] * (34.0 + 24.0 * early_phase))
+            - (detail["fill"] * (2.3 + 0.7 * early_phase))
+        )
+
+    def score_human(detail: dict, time_ratio: float, current_streak: int, current_gap: int) -> float:
+        late_phase = max(0.0, min(1.0, (0.4 - time_ratio) / 0.4))
+        streak_live = 1 if current_streak > 0 else 0
+        chain_hit = 1 if detail["lines"] > 0 else 0
+        keep_alive = 1 if detail["fit_count"] > 0 else 0
+        urgent_keep = 1 if streak_live and current_gap >= 2 and chain_hit else 0
+        urgent_drop = 1 if streak_live and current_gap >= 2 and not chain_hit else 0
+        return (
+            (detail["move_points"] * (9.0 + 2.0 * late_phase))
+            + (detail["lines"] * (88.0 + 26.0 * late_phase))
+            + (detail["next_streak"] * 42.0 * chain_hit)
+            + (detail["near_lines"] * 18.0)
+            + (detail["fit_count"] * 46.0)
+            + (detail["free_after"] * 1.1)
+            + (keep_alive * 42.0)
+            + (urgent_keep * 90.0)
+            - (urgent_drop * 110.0)
+            - (detail["bad_pockets"] * 16.0)
+            - (detail["fill"] * 1.7)
+        )
+
+    def score_casual(detail: dict, time_ratio: float, current_streak: int, current_gap: int) -> float:
+        late_phase = max(0.0, min(1.0, (0.4 - time_ratio) / 0.4))
+        chain_hit = 1 if detail["lines"] > 0 else 0
+        streak_keep = 1 if current_streak > 0 and chain_hit else 0
+        keep_alive = 1 if detail["fit_count"] > 0 else 0
+        over_chain = max(0, detail["next_streak"] - 10)
+        near_cap = 1 if detail["next_streak"] >= 9 else 0
+        return (
+            (detail["move_points"] * (8.2 + 1.8 * late_phase))
+            + (detail["lines"] * (70.0 + 18.0 * late_phase))
+            + (detail["near_lines"] * 14.0)
+            + (detail["fit_count"] * 34.0)
+            + (detail["free_after"] * 0.8)
+            + (keep_alive * 26.0)
+            + (streak_keep * 32.0)
+            - (near_cap * 46.0)
+            - (over_chain * 70.0)
+            - (detail["bad_pockets"] * 15.0)
+            - (detail["fill"] * 1.8)
+        )
+
+    def score_move(mode: str, detail: dict, time_ratio: float, current_streak: int, current_gap: int) -> float:
+        if mode == "score_human":
+            return score_human(detail, time_ratio, current_streak, current_gap)
+        if mode == "score_casual":
+            return score_casual(detail, time_ratio, current_streak, current_gap)
+        if mode == "score_chain_v2":
+            return score_chain_v2(detail, time_ratio, current_streak, current_gap)
+        if mode == "score_chain_v3":
+            return score_chain_v2(detail, time_ratio, current_streak, current_gap) + (
+                detail["near_lines"] * 18.0
+            ) + (detail["open_lines"] * 8.0)
+        return score_chain(detail, time_ratio, current_streak, current_gap)
+
+    def top_piece_moves(base_grid: List[List[int]], pieces: List[Optional[Piece]], pick_idx: int, current_streak: int, current_gap: int, limit: int, mode: str, time_ratio: float):
+        out = []
+        piece = pieces[pick_idx]
+        assert piece is not None
+        for rr in range(GRID_SIZE):
+            for cc in range(GRID_SIZE):
+                if not can_place(base_grid, piece.shape, rr, cc):
+                    continue
+                detail = base_move_detail(base_grid, pieces, pick_idx, rr, cc, current_streak, current_gap)
+                if mode in SCORE_POLICIES:
+                    score = score_move(mode, detail, time_ratio, current_streak, current_gap)
+                else:
+                    score = score_survival(detail)
+                out.append((score, rr, cc, detail))
+        out.sort(key=lambda x: x[0], reverse=True)
+        return out[:limit]
+
+    def best_future_step(detail: dict, remain_pieces: List[Optional[Piece]], time_ratio: float, mode: str, depth: int) -> float:
+        live_pieces = [p for p in remain_pieces if p is not None]
+        if depth <= 0 or not live_pieces:
+            return 0.0
+        best = -1e18
+        per_piece_limit = 8 if mode == "score_chain_v3" else (4 if mode in {"score_human", "score_casual"} else 6)
+        for pick_idx, piece in enumerate(remain_pieces):
+            if piece is None:
+                continue
+            moves = top_piece_moves(
+                detail["grid_after"],
+                remain_pieces,
+                pick_idx,
+                detail["next_streak"],
+                detail["next_gap"],
+                limit=per_piece_limit,
+                mode=mode,
+                time_ratio=time_ratio,
+            )
+            if not moves:
+                continue
+            if mode == "score_chain_v3" and depth > 1:
+                local_best = -1e18
+                for move_score, _rr, _cc, child_detail in moves[:4]:
+                    child_remain = [pp if idx != pick_idx else None for idx, pp in enumerate(remain_pieces)]
+                    future = best_future_step(child_detail, child_remain, time_ratio, mode, depth - 1)
+                    local_best = max(local_best, move_score + (0.88 * future))
+            else:
+                local_best = moves[0][0]
+            best = max(best, local_best)
+        return best
+
+    def choose_move(base_grid: List[List[int]], pieces: List[Optional[Piece]], current_streak: int, current_gap: int, time_ratio: float):
+        policy_mode = normalize_policy(policy)
+        moves = []
+        for i, piece in enumerate(pieces):
+            if piece is None:
+                continue
+            for rr in range(GRID_SIZE):
+                for cc in range(GRID_SIZE):
+                    if not can_place(base_grid, piece.shape, rr, cc):
+                        continue
+                    detail = base_move_detail(base_grid, pieces, i, rr, cc, current_streak, current_gap)
+                    if policy_mode in SCORE_POLICIES:
+                        score = score_move(policy_mode, detail, time_ratio, current_streak, current_gap)
+                    else:
+                        score = score_survival(detail)
+                    moves.append({"score": score, "tie": rng.random(), "i": i, "r": rr, "c": cc, "detail": detail})
+
+        if not moves:
+            return None
+
+        moves.sort(key=lambda m: (m["score"], m["tie"]), reverse=True)
+        if policy_mode == "survival_mobility":
+            return moves[0]
+        if policy_mode in SCORE_POLICIES:
+            top = moves[: min(8 if policy_mode == "score_casual" else (10 if policy_mode == "score_human" else (18 if policy_mode == "score_chain" else 24)), len(moves))]
+            for move in top:
+                first = move["detail"]
+                remain = [pp if idx != move["i"] else None for idx, pp in enumerate(pieces)]
+                future_depth = 1 if policy_mode in {"score_human", "score_casual", "score_chain"} else 2
+                future_best = best_future_step(first, remain, time_ratio, policy_mode, future_depth)
+                if future_best < -1e17:
+                    future_best = first["free_after"] + (first["fit_count"] * 40.0) - (first["bad_pockets"] * 30.0)
+                if policy_mode == "score_casual":
+                    move["score"] = (
+                        move["score"]
+                        + (0.22 * future_best)
+                        + (first["fit_count"] * 8.0)
+                        + (first["near_lines"] * 6.0)
+                        - (max(0, first["next_streak"] - 10) * 55.0)
+                        - (first["bad_pockets"] * 8.0)
+                    )
+                elif policy_mode == "score_human":
+                    move["score"] = (
+                        move["score"]
+                        + (0.34 * future_best)
+                        + (first["fit_count"] * 10.0)
+                        + (first["near_lines"] * 8.0)
+                        - (first["bad_pockets"] * 10.0)
+                    )
+                elif policy_mode == "score_chain":
+                    move["score"] = (
+                        move["score"]
+                        + (0.76 * future_best)
+                        + (first["near_lines"] * 22.0)
+                        - (first["bad_pockets"] * 18.0)
+                    )
+                elif policy_mode == "score_chain_v2":
+                    move["score"] = (
+                        move["score"]
+                        + (0.94 * future_best)
+                        + (first["next_streak"] * 26.0)
+                        + (first["fit_count"] * 18.0)
+                        - (first["bad_pockets"] * 22.0)
+                    )
+                else:
+                    move["score"] = (
+                        move["score"]
+                        + (1.08 * future_best)
+                        + (first["next_streak"] * 34.0)
+                        + (first["near_lines"] * 24.0)
+                        + (first["fit_count"] * 22.0)
+                        - (first["bad_pockets"] * 24.0)
+                    )
+            if policy_mode == "score_casual":
+                top.sort(key=lambda m: (m["score"], m["tie"]), reverse=True)
+                shortlist = top[: min(4, len(top))]
+                if len(shortlist) > 1 and rng.random() < 0.24:
+                    return shortlist[min(len(shortlist) - 1, int(rng.random() * len(shortlist)))]
+                return shortlist[0]
+            top.sort(key=lambda m: (m["score"], m["tie"]), reverse=True)
+            return top[0]
+
+        top = moves[: min(24, len(moves))]
+        for move in top:
+            first = move["detail"]
+            remain = [pp if idx != move["i"] else None for idx, pp in enumerate(pieces)]
+            second_best = best_future_step(first, remain, time_ratio, policy_mode, 1)
+            if second_best < -1e17:
+                second_best = first["free_after"] + (first["fit_count"] * 40.0)
+            if policy_mode == "lookahead_2ply":
+                move["score"] = move["score"] + (0.68 * second_best) + (first["fit_count"] * 12.0)
+            else:
+                move["score"] = move["score"] + (0.82 * second_best) + (first["fit_count"] * 16.0)
+
+        top.sort(key=lambda m: (m["score"], m["tie"]), reverse=True)
+        return top[0]
+
+    pieces = next_piece_triplet()
+    actions = 0
+    result = "NoMoves"
+    policy_mode = normalize_policy(policy)
+
+    while actions < max_actions and time_left > 0:
+        choice = choose_move(grid, pieces, streak, turns_since_clear, max(0.0, min(1.0, time_left / TIME_LIMIT)))
+        if choice is None:
+            result = "NoMoves"
+            break
+
+        piece = pieces[choice["i"]]
+        assert piece is not None
+        detail = choice["detail"]
+        grid = detail["grid_after"]
+        placed += 1
+        actions += 1
+        time_left -= action_seconds
+        total_score += detail["move_points"]
+        placement_score += detail["base_place"]
+        clear_score += detail["base_clear"]
+        streak_bonus_score += detail["bonus"]
+        trace.append(
+            {
+                "turn": actions,
+                "pieceIndex": choice["i"],
+                "piece": piece.shape_id,
+                "pieceSeqIndex": piece.seq_index,
+                "place": [choice["r"], choice["c"]],
+                "fill": detail["fill"],
+                "lines": detail["lines"],
+                "clearedRows": detail["rows"],
+                "clearedCols": detail["cols"],
+                "gained": detail["move_points"],
+                "basePlace": detail["base_place"],
+                "baseClear": detail["base_clear"],
+                "streakBonus": detail["bonus"],
+                "streakAfter": detail["next_streak"],
+                "turnsSinceClearAfter": detail["next_gap"],
+                "scoreTotal": total_score,
+                "timeLeft": max(0.0, time_left),
+            }
+        )
+
+        if detail["lines"] > 0:
+            clear_events += 1
+            rows_cleared += len(detail["rows"])
+            cols_cleared += len(detail["cols"])
+            streak = detail["next_streak"]
+            turns_since_clear = 0
+            peak_streak = max(peak_streak, streak)
+        else:
+            streak = detail["next_streak"]
+            turns_since_clear = detail["next_gap"]
+
+        pieces[choice["i"]] = None
+        if all(p is None for p in pieces):
+            pieces = next_piece_triplet()
+
+        if time_left <= 0:
+            result = "TimeUp"
+            break
+        if choose_move(grid, pieces, streak, turns_since_clear, max(0.0, min(1.0, time_left / TIME_LIMIT))) is None:
+            result = "NoMoves"
+            break
+    else:
+        if time_left <= 0:
+            result = "TimeUp"
+        elif actions >= max_actions:
+            result = "ActionLimit"
+
+    out = {
+        "seed": seed_case["name"],
+        "templateId": "",
+        "difficulty": parse_difficulty(seed_case["name"]),
+        "mode": GAME_MODE_SCORE,
+        "result": result,
+        "score": total_score,
+        "scoreFromPlacement": placement_score,
+        "scoreFromLines": clear_score,
+        "scoreFromStreakBonus": streak_bonus_score,
+        "blocksPlaced": placed,
+        "clearEvents": clear_events,
+        "rowsCleared": rows_cleared,
+        "colsCleared": cols_cleared,
+        "remainingTime": max(0.0, time_left),
+        "peakStreak": peak_streak,
+        "stake": 0.0,
+        "earned": 0.0,
+        "rtp": 0.0,
+        "policy": policy_display_name(policy_mode),
+        "policyKey": policy_mode,
+    }
+    if collect_trace:
+        out["trace"] = trace
+    return out
+
+
 def simulate(
     seed_case: dict,
     rng: random.Random,
@@ -665,13 +973,24 @@ def simulate(
     max_actions: int,
     goal_target: int = 12,
     max_moles_cap: int = 20,
-    mole_spawn_rate: float = 0.30,
     policy: str = "legacy",
     collect_trace: bool = False,
     mole_reward_rate: float = MOLE_REWARD_RATE,
     mole_mode: str = DEFAULT_MOLE_MODE,
-    segment_rates: Optional[Dict[str, float]] = None,
+    game_mode: str = DEFAULT_GAME_MODE,
 ) -> dict:
+    game_mode = resolve_game_mode(game_mode)
+    policy = policy_for_game_mode(policy, game_mode)
+    if game_mode == GAME_MODE_SCORE:
+        return simulate_score_mode(
+            seed_case=seed_case,
+            rng=rng,
+            action_seconds=action_seconds,
+            max_actions=max_actions,
+            policy=policy,
+            collect_trace=collect_trace,
+        )
+
     grid = [[0] * GRID_SIZE for _ in range(GRID_SIZE)]
     holes = [[0] * GRID_SIZE for _ in range(GRID_SIZE)]
     hole_visits = [[0] * GRID_SIZE for _ in range(GRID_SIZE)]
@@ -704,37 +1023,13 @@ def simulate(
 
     multiplier = FIXED_RETURN_MULTIPLIER
     max_moles_cap = max(1, int(max_moles_cap))
-    mole_spawn_rate = min(1.0, max(0.0, float(mole_spawn_rate)))
     mole_reward_rate = max(0.0, float(mole_reward_rate))
-    use_mole_guardrails, mole_distribution = resolve_mole_mode(mole_mode)
-    segment_rates = segment_rates or {}
-    if use_mole_guardrails:
-        mole_mode = MOLE_MODE_GUARDRAILS
-    elif mole_distribution == MOLE_DISTRIBUTION_SEGMENT_V3:
-        mole_mode = MOLE_MODE_SEGMENT_V3
-    elif mole_distribution == MOLE_DISTRIBUTION_SEGMENT_V4:
-        mole_mode = MOLE_MODE_SEGMENT_V4
-    elif mole_distribution == MOLE_DISTRIBUTION_SEGMENT_V5:
-        mole_mode = MOLE_MODE_SEGMENT_V5
-    elif mole_distribution == MOLE_DISTRIBUTION_SEGMENT_CUSTOM:
-        mole_mode = MOLE_MODE_SEGMENT_CUSTOM
-    elif mole_distribution == MOLE_DISTRIBUTION_UNIFORM_SMOOTH:
-        mole_mode = MOLE_MODE_UNIFORM_SMOOTH
-    elif mole_distribution == MOLE_DISTRIBUTION_UNIFORM_BALANCED:
-        mole_mode = MOLE_MODE_UNIFORM_BALANCED
-    elif mole_distribution == MOLE_DISTRIBUTION_CONFIG_FIXED:
-        mole_mode = MOLE_MODE_CONFIG_FIXED
-    elif mole_distribution == MOLE_MODE_CONFIG_FIXED_UNIFORM30:
-        mole_mode = MOLE_MODE_CONFIG_FIXED_UNIFORM30
-    else:
-        mole_mode = MOLE_MODE_FLAT
+    mole_mode = resolve_mole_mode(mole_mode)
     mole_reward = entry_fee * mole_reward_rate
     max_reward = max_moles_cap * mole_reward
-    salt = get_mole_pattern_salt(multiplier) ^ (1 * 131)
-    pos_salt = (get_mole_pattern_salt(multiplier) >> 6) + 17
-    seed_mole_plan = build_seed_mole_plan(seed_case, mole_spawn_rate, use_mole_guardrails, mole_distribution, segment_rates)
+    seed_mole_plan = build_seed_mole_plan(seed_case, mole_mode)
     seed_has_mole = seed_mole_plan["has_mole"]
-    seed_pos_roll = seed_mole_plan["pos_roll"]
+    seed_mole_pos_by_seq = seed_mole_plan.get("mole_pos_by_seq", {})
     seed_template_id = seed_mole_plan.get("templateId", "")
 
     def next_piece_triplet() -> List[Piece]:
@@ -745,57 +1040,14 @@ def simulate(
             seq = seq_cursor
             sid = block_ids[idx]
             shape = SHAPE_BY_ID[sid]
-            if use_mole_guardrails:
-                has_mole = False
-            else:
-                has_mole = bool(seed_has_mole[idx]) if idx < len(seed_has_mole) else False
+            has_mole = bool(seed_has_mole[idx]) if idx < len(seed_has_mole) else False
             pieces.append(Piece(shape_id=sid, shape=shape, seq_index=seq, has_mole=has_mole, mole_pos=None))
             seq_cursor += 1
 
-        if use_mole_guardrails:
-            eligible_idx = [i for i, p in enumerate(pieces) if is_mole_eligible(p.shape_id)]
-        else:
-            eligible_idx = list(range(len(pieces)))
-
-        if use_mole_guardrails and FORCE_SECOND_BLOCK and len(pieces) > 1 and is_mole_eligible(pieces[1].shape_id):
-            pieces[1].has_mole = True
-
-        if use_mole_guardrails and FORCE_ONE_MOLE_IN_FIRST_THREE:
-            has = any(p.seq_index < 3 and p.has_mole for p in pieces)
-            if not has:
-                first_three = [i for i, p in enumerate(pieces) if p.seq_index < 3]
-                first_eligible = [i for i, p in enumerate(pieces) if p.seq_index < 3 and is_mole_eligible(p.shape_id)]
-                if len(first_eligible) == len(first_three) and first_eligible:
-                    pick = max(first_eligible, key=lambda i: (count_active_cells(pieces[i].shape), -i))
-                    pieces[pick].has_mole = True
-                elif first_eligible:
-                    pick = 1 if 1 in first_eligible else first_eligible[0]
-                    pieces[pick].has_mole = True
-                elif first_three:
-                    pick = min(first_three, key=lambda i: (count_active_cells(pieces[i].shape), i))
-                    pieces[pick].has_mole = True
-
-        if use_mole_guardrails:
-            for i in eligible_idx:
-                if pieces[i].has_mole:
-                    continue
-                if deterministic_roll01(pieces[i].seq_index, salt) < mole_spawn_rate:
-                    pieces[i].has_mole = True
-
         for p in pieces:
-            seq_mod = p.seq_index % len(block_ids)
-            if p.has_mole and (not use_mole_guardrails or is_mole_eligible(p.shape_id) or p.seq_index < 3):
-                if use_mole_guardrails:
-                    valid = [(r, c) for r, row in enumerate(p.shape) for c, v in enumerate(row) if v]
-                    j = (p.seq_index + pos_salt) % len(valid)
-                    p.mole_pos = valid[j]
-                elif mole_distribution in {MOLE_DISTRIBUTION_CONFIG_FIXED, MOLE_MODE_CONFIG_FIXED_UNIFORM30}:
-                    p.mole_pos = get_configured_mole_pos(p.shape_id, p.shape)
-                else:
-                    valid = [(r, c) for r, row in enumerate(p.shape) for c, v in enumerate(row) if v]
-                    roll = seed_pos_roll[seq_mod] if seq_mod < len(seed_pos_roll) else 0.0
-                    j = min(len(valid) - 1, int(roll * len(valid)))
-                    p.mole_pos = valid[j]
+            if p.has_mole:
+                seq_mod = p.seq_index % len(block_ids)
+                p.mole_pos = seed_mole_pos_by_seq.get(seq_mod) or get_configured_mole_pos(p.shape_id, p.shape)
             else:
                 p.has_mole = False
                 p.mole_pos = None
@@ -1097,15 +1349,13 @@ def simulate(
                     fill = count_active_cells(p.shape)
                     detail = base_move_score(grid, pieces, i, r, c, cap_override=cap)
 
-                    if mode == "capture_greedy":
-                        score = (cap * 1000) + (lines * 100) + (cells * 2) - fill
-                    elif mode == "survival_mobility":
+                    if mode == "survival_mobility":
                         score = score_survival(detail)
                     else:
                         score = score_survival(detail)
                     moves.append({"score": score, "tie": rng.random(), "i": i, "r": r, "c": c, "detail": detail})
 
-        if mode in {"capture_greedy", "survival_mobility"} or not moves:
+        if mode == "survival_mobility" or not moves:
             return [(m["score"], m["tie"], m["i"], m["r"], m["c"]) for m in moves]
 
         moves.sort(key=lambda m: (m["score"], m["tie"]), reverse=True)
@@ -1208,14 +1458,18 @@ def simulate(
     if earned >= max_reward:
         result = "MaxWin"
 
+    earned_out = round(0.0 if result == "Fail" else earned, 2)
+    reward_per_mole_out = round(mole_reward, 2)
+    max_reward_out = round(max_reward, 2)
     out = {
         "seed": seed_case["name"],
         "templateId": seed_template_id,
         "difficulty": parse_difficulty(seed_case["name"]),
+        "mode": GAME_MODE_MOLE,
         "result": result,
         "stake": entry_fee,
-        "earned": 0.0 if result == "Fail" else earned,
-        "rtp": (0.0 if result == "Fail" else earned) / entry_fee,
+        "earned": earned_out,
+        "rtp": round((earned_out / entry_fee) if entry_fee > 0 else 0.0, 4),
         "blocksPlaced": placed,
         "clearEvents": clear_events,
         "rowsCleared": rows_cleared,
@@ -1230,13 +1484,11 @@ def simulate(
         "policyKey": policy_mode,
         "goalTarget": goal_target,
         "maxMolesCap": max_moles_cap,
-        "moleSpawnRate": mole_spawn_rate,
+        "moleSpawnRate": 0.30 if mole_mode == MOLE_MODE_CONFIG_FIXED_UNIFORM30 else (32.0 / 120.0),
         "moleMode": mole_mode,
-        "moleDistribution": mole_distribution,
         "moleRewardRate": mole_reward_rate,
-        "rewardPerMoleDollar": mole_reward,
-        "moleGuardrails": use_mole_guardrails,
-        "maxReward": max_reward,
+        "rewardPerMoleDollar": reward_per_mole_out,
+        "maxReward": max_reward_out,
     }
     if collect_trace:
         out["trace"] = trace
@@ -1287,6 +1539,29 @@ def summarize(rows: List[dict]):
     if not rows:
         print("No rows.")
         return
+    mode = str(rows[0].get("mode", GAME_MODE_MOLE))
+    if mode == GAME_MODE_SCORE:
+        scores = [float(r.get("score", 0.0) or 0.0) for r in rows]
+        avg_score = sum(scores) / len(scores)
+        best_score = max(scores) if scores else 0.0
+        avg_blocks = sum(float(r.get("blocksPlaced", 0.0) or 0.0) for r in rows) / len(rows)
+        avg_peak_streak = sum(float(r.get("peakStreak", 0.0) or 0.0) for r in rows) / len(rows)
+        print(f"matches: {len(rows)}")
+        print(f"avg-score: {avg_score:.2f}")
+        print(f"best-score: {best_score:.2f}")
+        print(f"avg-blocksPlaced: {avg_blocks:.2f}")
+        print(f"avg-peakStreak: {avg_peak_streak:.2f}")
+        print("\nby difficulty:")
+        by_diff: Dict[str, List[dict]] = {}
+        for r in rows:
+            by_diff.setdefault(r["difficulty"], []).append(r)
+        for diff in sorted(by_diff.keys()):
+            rs = by_diff[diff]
+            diff_scores = [float(x.get("score", 0.0) or 0.0) for x in rs]
+            diff_blocks = sum(float(x.get("blocksPlaced", 0.0) or 0.0) for x in rs) / len(rs)
+            print(f"{diff:>7}  n={len(rs):5d}  avgScore={sum(diff_scores)/len(rs):.2f}  best={max(diff_scores):.2f}  avgBlocks={diff_blocks:.2f}")
+        return
+
     total_stake = sum(r["stake"] for r in rows)
     total_earned = sum(r["earned"] for r in rows)
     win = sum(1 for r in rows if r["result"] != "Fail")
@@ -1313,13 +1588,8 @@ def main():
     ap.add_argument("--entry-fee", type=float, default=1.0)
     ap.add_argument("--goal-target", type=int, default=12, help="Required mole captures to count as clear")
     ap.add_argument("--max-moles", type=int, default=20, help="Mole capture cap for max reward")
-    ap.add_argument("--mole-rate", type=float, default=0.30, help="Mole coverage rate [0,1]")
     ap.add_argument("--mole-mode", default=DEFAULT_MOLE_MODE, choices=sorted(MOLE_MODES), help="Mole generation mode")
-    ap.add_argument("--seg-rate-0-2", type=float, default=1.0, help="Custom segment rate for seq 0-2 [0,1]")
-    ap.add_argument("--seg-rate-3-29", type=float, default=0.28, help="Custom segment rate for seq 3-29 [0,1]")
-    ap.add_argument("--seg-rate-30-59", type=float, default=0.20, help="Custom segment rate for seq 30-59 [0,1]")
-    ap.add_argument("--seg-rate-60-89", type=float, default=0.12, help="Custom segment rate for seq 60-89 [0,1]")
-    ap.add_argument("--seg-rate-90p", type=float, default=0.05, help="Custom segment rate for seq 90+ [0,1]")
+    ap.add_argument("--game-mode", default=DEFAULT_GAME_MODE, choices=sorted(GAME_MODES), help="Simulation mode")
     ap.add_argument("--mole-reward-rate", type=float, default=MOLE_REWARD_RATE, help="Single-mole reward coefficient vs entry fee")
     ap.add_argument("--difficulty", default="D5", help="Difficulty filter, e.g. D5/Easy/R14/ALL")
     ap.add_argument(
@@ -1332,7 +1602,7 @@ def main():
     ap.add_argument(
         "--policy",
         default=DEFAULT_POLICY,
-        help="策略: V1-抓鼠贪心 / V2-生存机动 / V3-双步前瞻 / V4-三块束搜索（仍支持 legacy/improved/latest）",
+        help="策略: V2-生存机动 / V3-双步前瞻 / V4-三块束搜索（仍支持 improved/latest）",
     )
     ap.add_argument("--action-seconds", type=float, default=2.0, help="Seconds consumed per placement")
     ap.add_argument("--max-actions", type=int, default=150)
@@ -1347,7 +1617,7 @@ def main():
     )
     ap.add_argument("--out-csv", default="", help="Optional output CSV path")
     args = ap.parse_args()
-    policy = normalize_policy(args.policy)
+    policy = policy_for_game_mode(args.policy, args.game_mode)
 
     t0 = time.perf_counter()
     seeds_dir = Path(args.seeds_dir)
@@ -1358,14 +1628,6 @@ def main():
 
     rng = random.Random(args.rng_seed)
     rows = []
-    segment_rates = {
-        "r0_2": min(1.0, max(0.0, float(args.seg_rate_0_2))),
-        "r3_29": min(1.0, max(0.0, float(args.seg_rate_3_29))),
-        "r30_59": min(1.0, max(0.0, float(args.seg_rate_30_59))),
-        "r60_89": min(1.0, max(0.0, float(args.seg_rate_60_89))),
-        "r90p": min(1.0, max(0.0, float(args.seg_rate_90p))),
-    }
-
     if args.runs and args.runs > 0:
         balance_all = args.all_balanced and (str(args.difficulty).strip().upper() == "ALL")
         for sc in build_run_seed_list(seed_cases, args.runs, rng, balance_all):
@@ -1378,12 +1640,11 @@ def main():
                     args.max_actions,
                     args.goal_target,
                     args.max_moles,
-                    args.mole_rate,
                     policy,
                     False,
                     args.mole_reward_rate,
                     args.mole_mode,
-                    segment_rates,
+                    args.game_mode,
                 )
             )
     else:
@@ -1397,12 +1658,11 @@ def main():
                     args.max_actions,
                     args.goal_target,
                     args.max_moles,
-                    args.mole_rate,
                     policy,
                     False,
                     args.mole_reward_rate,
                     args.mole_mode,
-                    segment_rates,
+                    args.game_mode,
                 )
             )
 

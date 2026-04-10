@@ -1,0 +1,121 @@
+seed,policy,policyLabel,run,score,blocksPlaced,peakStreak,remainingTime,result
+B_082-V4_B_082_D12_029,score_human,H1-普通人,1,703,41,9,98.0,NoMoves
+B_082-V4_B_082_D12_029,score_human,H1-普通人,2,516,41,6,98.0,NoMoves
+B_082-V4_B_082_D12_029,score_human,H1-普通人,3,1251,65,8,50.0,NoMoves
+B_082-V4_B_082_D12_029,score_human,H1-普通人,4,2522,61,17,58.0,NoMoves
+B_082-V4_B_082_D12_029,score_human,H1-普通人,5,1753,56,14,68.0,NoMoves
+B_082-V4_B_082_D12_029,score_human,H1-普通人,avg,1349,52.8,10.8,74.4,"{""NoMoves"": 5}"
+B_082-V4_B_082_D12_029,score_chain,S1-分数连消,1,530,38,6,104.0,NoMoves
+B_082-V4_B_082_D12_029,score_chain,S1-分数连消,2,1554,41,15,98.0,NoMoves
+B_082-V4_B_082_D12_029,score_chain,S1-分数连消,3,3587,56,22,68.0,NoMoves
+B_082-V4_B_082_D12_029,score_chain,S1-分数连消,4,4858,80,24,20.0,NoMoves
+B_082-V4_B_082_D12_029,score_chain,S1-分数连消,5,6381,90,29,0.0,TimeUp
+B_082-V4_B_082_D12_029,score_chain,S1-分数连消,avg,3382,61,19.2,58.0,"{""NoMoves"": 4, ""TimeUp"": 1}"
+B_082-V4_B_082_D12_029,score_chain_v2,S2-分数续链,1,1742,58,13,64.0,NoMoves
+B_082-V4_B_082_D12_029,score_chain_v2,S2-分数续链,2,2922,56,20,68.0,NoMoves
+B_082-V4_B_082_D12_029,score_chain_v2,S2-分数续链,3,1400,41,14,98.0,NoMoves
+B_082-V4_B_082_D12_029,score_chain_v2,S2-分数续链,4,4132,64,23,52.0,NoMoves
+B_082-V4_B_082_D12_029,score_chain_v2,S2-分数续链,5,4196,90,17,0.0,TimeUp
+B_082-V4_B_082_D12_029,score_chain_v2,S2-分数续链,avg,2878.4,61.8,17.4,56.4,"{""NoMoves"": 4, ""TimeUp"": 1}"
+B_082-V4_B_082_D12_029,score_chain_v3,S3-分数组束,1,4368,59,24,62.0,NoMoves
+B_082-V4_B_082_D12_029,score_chain_v3,S3-分数组束,2,3220,59,21,62.0,NoMoves
+B_082-V4_B_082_D12_029,score_chain_v3,S3-分数组束,3,10161,89,37,2.0,NoMoves
+B_082-V4_B_082_D12_029,score_chain_v3,S3-分数组束,4,7868,81,33,18.0,NoMoves
+B_082-V4_B_082_D12_029,score_chain_v3,S3-分数组束,5,88,19,1,142.0,NoMoves
+B_082-V4_B_082_D12_029,score_chain_v3,S3-分数组束,avg,5141,61.4,23.2,57.2,"{""NoMoves"": 5}"
+B_197-V4_B_197_D10_028,score_human,H1-普通人,1,353,17,7,146.0,NoMoves
+B_197-V4_B_197_D10_028,score_human,H1-普通人,2,189,17,4,146.0,NoMoves
+B_197-V4_B_197_D10_028,score_human,H1-普通人,3,4651,65,25,50.0,NoMoves
+B_197-V4_B_197_D10_028,score_human,H1-普通人,4,2753,64,14,52.0,NoMoves
+B_197-V4_B_197_D10_028,score_human,H1-普通人,5,1297,41,11,98.0,NoMoves
+B_197-V4_B_197_D10_028,score_human,H1-普通人,avg,1848.6,40.8,12.2,98.4,"{""NoMoves"": 5}"
+B_197-V4_B_197_D10_028,score_chain,S1-分数连消,1,430,17,8,146.0,NoMoves
+B_197-V4_B_197_D10_028,score_chain,S1-分数连消,2,579,41,6,98.0,NoMoves
+B_197-V4_B_197_D10_028,score_chain,S1-分数连消,3,336,26,6,128.0,NoMoves
+B_197-V4_B_197_D10_028,score_chain,S1-分数连消,4,1936,65,12,50.0,NoMoves
+B_197-V4_B_197_D10_028,score_chain,S1-分数连消,5,264,17,6,146.0,NoMoves
+B_197-V4_B_197_D10_028,score_chain,S1-分数连消,avg,709,33.2,7.6,113.6,"{""NoMoves"": 5}"
+B_197-V4_B_197_D10_028,score_chain_v2,S2-分数续链,1,430,17,8,146.0,NoMoves
+B_197-V4_B_197_D10_028,score_chain_v2,S2-分数续链,2,167,17,4,146.0,NoMoves
+B_197-V4_B_197_D10_028,score_chain_v2,S2-分数续链,3,336,26,6,128.0,NoMoves
+B_197-V4_B_197_D10_028,score_chain_v2,S2-分数续链,4,5005,90,19,0.0,TimeUp
+B_197-V4_B_197_D10_028,score_chain_v2,S2-分数续链,5,260,17,6,146.0,NoMoves
+B_197-V4_B_197_D10_028,score_chain_v2,S2-分数续链,avg,1239.6,33.4,8.6,113.2,"{""NoMoves"": 4, ""TimeUp"": 1}"
+B_197-V4_B_197_D10_028,score_chain_v3,S3-分数组束,1,7126,65,31,50.0,NoMoves
+B_197-V4_B_197_D10_028,score_chain_v3,S3-分数组束,2,9010,90,33,0.0,TimeUp
+B_197-V4_B_197_D10_028,score_chain_v3,S3-分数组束,3,13404,90,43,0.0,TimeUp
+B_197-V4_B_197_D10_028,score_chain_v3,S3-分数组束,4,6189,90,22,0.0,TimeUp
+B_197-V4_B_197_D10_028,score_chain_v3,S3-分数组束,5,7472,90,30,0.0,TimeUp
+B_197-V4_B_197_D10_028,score_chain_v3,S3-分数组束,avg,8640.2,85,31.8,10.0,"{""NoMoves"": 1, ""TimeUp"": 4}"
+B_080-V4_B_080_D10_035,score_human,H1-普通人,1,3089,90,19,0.0,TimeUp
+B_080-V4_B_080_D10_035,score_human,H1-普通人,2,1898,90,11,0.0,TimeUp
+B_080-V4_B_080_D10_035,score_human,H1-普通人,3,1896,90,10,0.0,TimeUp
+B_080-V4_B_080_D10_035,score_human,H1-普通人,4,733,41,9,98.0,NoMoves
+B_080-V4_B_080_D10_035,score_human,H1-普通人,5,2546,62,18,56.0,NoMoves
+B_080-V4_B_080_D10_035,score_human,H1-普通人,avg,2032.4,74.6,13.4,30.8,"{""NoMoves"": 2, ""TimeUp"": 3}"
+B_080-V4_B_080_D10_035,score_chain,S1-分数连消,1,1515,62,10,56.0,NoMoves
+B_080-V4_B_080_D10_035,score_chain,S1-分数连消,2,6278,90,27,0.0,TimeUp
+B_080-V4_B_080_D10_035,score_chain,S1-分数连消,3,3193,90,15,0.0,TimeUp
+B_080-V4_B_080_D10_035,score_chain,S1-分数连消,4,1177,34,13,112.0,NoMoves
+B_080-V4_B_080_D10_035,score_chain,S1-分数连消,5,3734,90,19,0.0,TimeUp
+B_080-V4_B_080_D10_035,score_chain,S1-分数连消,avg,3179.4,73.2,16.8,33.6,"{""NoMoves"": 2, ""TimeUp"": 3}"
+B_080-V4_B_080_D10_035,score_chain_v2,S2-分数续链,1,2148,90,11,0.0,TimeUp
+B_080-V4_B_080_D10_035,score_chain_v2,S2-分数续链,2,4633,90,23,0.0,TimeUp
+B_080-V4_B_080_D10_035,score_chain_v2,S2-分数续链,3,3187,90,15,0.0,TimeUp
+B_080-V4_B_080_D10_035,score_chain_v2,S2-分数续链,4,2463,90,10,0.0,TimeUp
+B_080-V4_B_080_D10_035,score_chain_v2,S2-分数续链,5,1880,90,10,0.0,TimeUp
+B_080-V4_B_080_D10_035,score_chain_v2,S2-分数续链,avg,2862.2,90,13.8,0.0,"{""TimeUp"": 5}"
+B_080-V4_B_080_D10_035,score_chain_v3,S3-分数组束,1,5085,90,21,0.0,TimeUp
+B_080-V4_B_080_D10_035,score_chain_v3,S3-分数组束,2,1784,41,16,98.0,NoMoves
+B_080-V4_B_080_D10_035,score_chain_v3,S3-分数组束,3,2008,41,17,98.0,NoMoves
+B_080-V4_B_080_D10_035,score_chain_v3,S3-分数组束,4,2008,41,17,98.0,NoMoves
+B_080-V4_B_080_D10_035,score_chain_v3,S3-分数组束,5,2008,41,17,98.0,NoMoves
+B_080-V4_B_080_D10_035,score_chain_v3,S3-分数组束,avg,2578.6,50.8,17.6,78.4,"{""NoMoves"": 4, ""TimeUp"": 1}"
+B_138-V4_B_138_D11_029,score_human,H1-普通人,1,2464,90,13,0.0,TimeUp
+B_138-V4_B_138_D11_029,score_human,H1-普通人,2,3187,90,17,0.0,TimeUp
+B_138-V4_B_138_D11_029,score_human,H1-普通人,3,1464,89,7,2.0,NoMoves
+B_138-V4_B_138_D11_029,score_human,H1-普通人,4,2056,84,10,12.0,NoMoves
+B_138-V4_B_138_D11_029,score_human,H1-普通人,5,1865,71,14,38.0,NoMoves
+B_138-V4_B_138_D11_029,score_human,H1-普通人,avg,2207.2,84.8,12.2,10.4,"{""NoMoves"": 3, ""TimeUp"": 2}"
+B_138-V4_B_138_D11_029,score_chain,S1-分数连消,1,1432,71,10,38.0,NoMoves
+B_138-V4_B_138_D11_029,score_chain,S1-分数连消,2,1968,90,10,0.0,TimeUp
+B_138-V4_B_138_D11_029,score_chain,S1-分数连消,3,1846,62,13,56.0,NoMoves
+B_138-V4_B_138_D11_029,score_chain,S1-分数连消,4,5270,90,21,0.0,TimeUp
+B_138-V4_B_138_D11_029,score_chain,S1-分数连消,5,1630,71,10,38.0,NoMoves
+B_138-V4_B_138_D11_029,score_chain,S1-分数连消,avg,2429.2,76.8,12.8,26.4,"{""NoMoves"": 3, ""TimeUp"": 2}"
+B_138-V4_B_138_D11_029,score_chain_v2,S2-分数续链,1,3004,78,16,24.0,NoMoves
+B_138-V4_B_138_D11_029,score_chain_v2,S2-分数续链,2,6560,90,29,0.0,TimeUp
+B_138-V4_B_138_D11_029,score_chain_v2,S2-分数续链,3,4928,90,20,0.0,TimeUp
+B_138-V4_B_138_D11_029,score_chain_v2,S2-分数续链,4,2383,71,15,38.0,NoMoves
+B_138-V4_B_138_D11_029,score_chain_v2,S2-分数续链,5,3928,90,17,0.0,TimeUp
+B_138-V4_B_138_D11_029,score_chain_v2,S2-分数续链,avg,4160.6,83.8,19.4,12.4,"{""NoMoves"": 2, ""TimeUp"": 3}"
+B_138-V4_B_138_D11_029,score_chain_v3,S3-分数组束,1,5027,72,26,36.0,NoMoves
+B_138-V4_B_138_D11_029,score_chain_v3,S3-分数组束,2,10380,90,38,0.0,TimeUp
+B_138-V4_B_138_D11_029,score_chain_v3,S3-分数组束,3,9920,90,36,0.0,TimeUp
+B_138-V4_B_138_D11_029,score_chain_v3,S3-分数组束,4,866,37,11,106.0,NoMoves
+B_138-V4_B_138_D11_029,score_chain_v3,S3-分数组束,5,6504,90,27,0.0,TimeUp
+B_138-V4_B_138_D11_029,score_chain_v3,S3-分数组束,avg,6539.4,75.8,27.6,28.4,"{""NoMoves"": 2, ""TimeUp"": 3}"
+B_085-V4_B_085_D9_018,score_human,H1-普通人,1,1121,56,9,68.0,NoMoves
+B_085-V4_B_085_D9_018,score_human,H1-普通人,2,1254,53,10,74.0,NoMoves
+B_085-V4_B_085_D9_018,score_human,H1-普通人,3,1193,55,9,70.0,NoMoves
+B_085-V4_B_085_D9_018,score_human,H1-普通人,4,4442,90,22,0.0,TimeUp
+B_085-V4_B_085_D9_018,score_human,H1-普通人,5,2572,90,13,0.0,TimeUp
+B_085-V4_B_085_D9_018,score_human,H1-普通人,avg,2116.4,68.8,12.6,42.4,"{""NoMoves"": 3, ""TimeUp"": 2}"
+B_085-V4_B_085_D9_018,score_chain,S1-分数连消,1,1128,56,10,68.0,NoMoves
+B_085-V4_B_085_D9_018,score_chain,S1-分数连消,2,1416,56,10,68.0,NoMoves
+B_085-V4_B_085_D9_018,score_chain,S1-分数连消,3,9325,90,36,0.0,TimeUp
+B_085-V4_B_085_D9_018,score_chain,S1-分数连消,4,1514,56,13,68.0,NoMoves
+B_085-V4_B_085_D9_018,score_chain,S1-分数连消,5,3129,90,15,0.0,TimeUp
+B_085-V4_B_085_D9_018,score_chain,S1-分数连消,avg,3302.4,69.6,16.8,40.8,"{""NoMoves"": 3, ""TimeUp"": 2}"
+B_085-V4_B_085_D9_018,score_chain_v2,S2-分数续链,1,1436,53,11,74.0,NoMoves
+B_085-V4_B_085_D9_018,score_chain_v2,S2-分数续链,2,1369,56,10,68.0,NoMoves
+B_085-V4_B_085_D9_018,score_chain_v2,S2-分数续链,3,650,35,9,110.0,NoMoves
+B_085-V4_B_085_D9_018,score_chain_v2,S2-分数续链,4,161,26,2,128.0,NoMoves
+B_085-V4_B_085_D9_018,score_chain_v2,S2-分数续链,5,161,26,2,128.0,NoMoves
+B_085-V4_B_085_D9_018,score_chain_v2,S2-分数续链,avg,755.4,39.2,6.8,101.6,"{""NoMoves"": 5}"
+B_085-V4_B_085_D9_018,score_chain_v3,S3-分数组束,1,1692,53,11,74.0,NoMoves
+B_085-V4_B_085_D9_018,score_chain_v3,S3-分数组束,2,1692,53,11,74.0,NoMoves
+B_085-V4_B_085_D9_018,score_chain_v3,S3-分数组束,3,1692,53,11,74.0,NoMoves
+B_085-V4_B_085_D9_018,score_chain_v3,S3-分数组束,4,1692,53,11,74.0,NoMoves
+B_085-V4_B_085_D9_018,score_chain_v3,S3-分数组束,5,1692,53,11,74.0,NoMoves
+B_085-V4_B_085_D9_018,score_chain_v3,S3-分数组束,avg,1692,53,11,74.0,"{""NoMoves"": 5}"

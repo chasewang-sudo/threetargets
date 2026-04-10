@@ -1,0 +1,1 @@
+seed,difficulty,difficultyRank,runs,avgScore,minScore,maxScore,scoreStd,scoreCV,avgBlocksPlaced,minBlocksPlaced,maxBlocksPlaced,avgPeakStreak,avgClearEvents,avgPlacementScore,avgLineScore,avgStreakBonus,earlyDeathRate,noMoveRate,actionLimitRate,challengeScore,isGoodCandidate,isBadCandidate,recommendation

@@ -1,0 +1,2301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Block Rise: Score Mode</title>
+    <style>
+        :root {
+            --bg-top: #e8f2f5;
+            --bg-bottom: #bfd7de;
+            --panel: rgba(250, 253, 253, 0.84);
+            --panel-border: rgba(92, 126, 138, 0.16);
+            --text: #23404b;
+            --muted: #5d7d88;
+            --accent: #ff8b6f;
+            --accent-strong: #ea6a53;
+            --good: #1f8d56;
+            --danger: #b84f3f;
+            --board-frame: #89b4c0;
+            --board-cell: #7ca6b4;
+            --board-cell-inner: #a9ccd6;
+            --block-shadow: rgba(179, 88, 66, 0.28);
+            --block-fill-top: #ffd783;
+            --block-fill-mid: #ff9c7c;
+            --block-fill-bottom: #ee6d66;
+            --block-shine: rgba(255,255,255,0.38);
+            --radius: 22px;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        input, textarea, select {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Baloo 2", "Trebuchet MS", "PingFang SC", "Noto Sans SC", sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(900px 420px at 50% -10%, rgba(255,255,255,0.68), transparent 55%),
+                radial-gradient(700px 500px at 20% 0%, rgba(209, 235, 241, 0.7), transparent 58%),
+                linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+            display: grid;
+            place-items: center;
+            padding: 18px;
+        }
+
+        .app {
+            width: min(980px, 100%);
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+            gap: 18px;
+            align-items: start;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--panel-border);
+            border-radius: 28px;
+            box-shadow:
+                0 24px 42px rgba(61, 95, 107, 0.18),
+                inset 0 1px 0 rgba(255,255,255,0.62);
+            backdrop-filter: blur(8px);
+        }
+
+        .board-panel {
+            padding: 18px;
+            position: relative;
+        }
+
+        .hud {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .stat-card {
+            padding: 12px 14px;
+            border-radius: 18px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.8), rgba(235,245,247,0.9));
+            border: 1px solid rgba(112, 153, 165, 0.16);
+            min-height: 92px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-weight: 900;
+        }
+
+        .stat-value {
+            margin-top: 3px;
+            font-size: 1.72rem;
+            line-height: 1;
+            font-weight: 900;
+        }
+
+        .stat-note {
+            margin-top: 4px;
+            font-size: 0.8rem;
+            color: var(--muted);
+            font-weight: 700;
+            line-height: 1.2;
+            height: 2.4em;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+        }
+
+        .streak-lights {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .board-streak {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: fit-content;
+            margin: 0 auto 12px;
+            padding: 4px 6px;
+            border-radius: 999px;
+            background: transparent;
+            border: 0;
+        }
+
+        .board-streak-value {
+            min-width: 2.8ch;
+            text-align: center;
+            font-size: 1.08rem;
+            font-weight: 900;
+            color: var(--accent-strong);
+        }
+
+        .streak-light {
+            width: 12px;
+            height: 12px;
+            border-radius: 999px;
+            background: rgba(86, 119, 131, 0.22);
+            box-shadow: inset 0 1px 1px rgba(255,255,255,0.4);
+            transition: transform 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+        }
+
+        .streak-light.on {
+            background: linear-gradient(180deg, #ffe07d, #ffae2b);
+            box-shadow:
+                0 0 14px rgba(255, 177, 43, 0.45),
+                inset 0 1px 1px rgba(255,255,255,0.7);
+            transform: scale(1.08);
+        }
+
+        .board-wrap {
+            position: relative;
+            background:
+                radial-gradient(140% 110% at 50% 0%, rgba(231, 248, 252, 0.28), transparent 42%),
+                linear-gradient(180deg, #b7d3db 0%, #8db4c0 52%, #719ba8 100%);
+            border-radius: 28px;
+            padding: 12px;
+            box-shadow:
+                0 14px 26px rgba(76, 109, 121, 0.18),
+                inset 0 2px 0 rgba(255,255,255,0.24),
+                inset 0 -14px 24px rgba(74, 109, 121, 0.18);
+            max-width: 332px;
+            margin: 0 auto;
+        }
+
+        .float-layer {
+            position: absolute;
+            inset: 12px;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 3;
+        }
+
+        #board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 4px;
+            aspect-ratio: 1;
+        }
+
+        .cell {
+            border-radius: 10px;
+            background: linear-gradient(180deg, var(--board-cell-inner), var(--board-cell));
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+        }
+
+        .cell.filled {
+            background:
+                radial-gradient(120% 100% at 30% 18%, var(--block-shine), transparent 30%),
+                linear-gradient(180deg, var(--block-fill-top) 0%, var(--block-fill-mid) 54%, var(--block-fill-bottom) 100%);
+            box-shadow:
+                0 6px 12px var(--block-shadow),
+                inset 0 0 0 2px rgba(255,255,255,0.18),
+                inset 0 -4px 10px rgba(121, 38, 23, 0.18);
+        }
+
+        .cell.preview {
+            box-shadow: inset 0 0 0 2px rgba(255,255,255,0.45), 0 0 0 2px rgba(248, 229, 153, 0.3);
+            animation: preview-breathe 0.18s ease-out;
+        }
+
+        .cell.preview.valid {
+            background:
+                linear-gradient(180deg, rgba(155, 233, 122, 0.45), rgba(73, 172, 87, 0.28)),
+                linear-gradient(180deg, var(--board-cell-inner), var(--board-cell));
+            box-shadow:
+                inset 0 0 0 2px rgba(255,255,255,0.52),
+                0 0 18px rgba(125, 215, 97, 0.2);
+        }
+
+        .cell.preview.invalid {
+            background:
+                linear-gradient(180deg, rgba(255, 148, 135, 0.42), rgba(196, 73, 73, 0.28)),
+                linear-gradient(180deg, var(--board-cell-inner), var(--board-cell));
+            box-shadow:
+                inset 0 0 0 2px rgba(255,90,108,0.48),
+                0 0 16px rgba(255,90,108,0.16);
+        }
+
+        .cell.line-ready {
+            box-shadow:
+                inset 0 0 0 2px rgba(255, 240, 164, 0.56),
+                0 0 18px rgba(255, 199, 66, 0.28);
+        }
+
+        .cell.line-ready::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(255, 236, 170, 0.2), rgba(255, 182, 54, 0.1));
+            pointer-events: none;
+        }
+
+        .cell.preview.line-ready.valid {
+            background:
+                linear-gradient(180deg, rgba(255, 236, 170, 0.24), rgba(255, 182, 54, 0.12)),
+                linear-gradient(180deg, rgba(155, 233, 122, 0.45), rgba(73, 172, 87, 0.28)),
+                linear-gradient(180deg, var(--board-cell-inner), var(--board-cell));
+        }
+
+        @keyframes preview-breathe {
+            0% { filter: brightness(0.96); }
+            100% { filter: brightness(1); }
+        }
+
+        .cell.clearing {
+            animation: clear-flash 0.28s ease;
+        }
+
+        .cell.placed-flash {
+            box-shadow:
+                inset 0 0 0 2px rgba(255,255,255,0.78),
+                0 0 0 2px rgba(255, 214, 150, 0.36),
+                0 0 18px rgba(255, 193, 108, 0.52);
+            animation: placed-flash 0.72s ease;
+        }
+
+        @keyframes clear-flash {
+            0% { transform: scale(1); filter: brightness(1); }
+            40% { transform: scale(1.05); filter: brightness(1.25); }
+            100% { transform: scale(1); filter: brightness(1); }
+        }
+
+        @keyframes placed-flash {
+            0% { transform: scale(1.08); filter: brightness(1.18); }
+            55% { transform: scale(1.03); filter: brightness(1.08); }
+            100% { transform: scale(1); filter: brightness(1); }
+        }
+
+        .score-float,
+        .streak-float {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            white-space: nowrap;
+            font-weight: 900;
+            pointer-events: none;
+            opacity: 0;
+            animation: float-pop 1450ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+
+        .score-float {
+            font-size: 1.5rem;
+            color: #fff6d7;
+            text-shadow: 0 2px 0 rgba(107, 52, 14, 0.85), 0 8px 18px rgba(0,0,0,0.28);
+        }
+
+        .streak-float {
+            font-size: 1.1rem;
+            color: #d8ffe9;
+            text-shadow: 0 2px 0 rgba(19, 100, 54, 0.85), 0 8px 18px rgba(0,0,0,0.24);
+            animation-duration: 1650ms;
+        }
+
+        @keyframes float-pop {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -10%) scale(0.84);
+            }
+            18% {
+                opacity: 1;
+                transform: translate(-50%, -22%) scale(1);
+            }
+            65% {
+                opacity: 1;
+                transform: translate(-50%, -82%) scale(1.05);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -120%) scale(1.08);
+            }
+        }
+
+        .bottom-bar {
+            margin-top: 8px;
+            display: grid;
+            gap: 12px;
+        }
+
+        .turn-strip {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 12px 14px;
+            border-radius: 18px;
+            background: rgba(111, 160, 173, 0.12);
+            border: 1px solid rgba(111, 160, 173, 0.14);
+        }
+
+        .pill {
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.78);
+            border: 1px solid rgba(113, 157, 170, 0.14);
+            font-weight: 800;
+            color: var(--muted);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .pill strong {
+            color: var(--text);
+        }
+
+        .piece-row {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .piece-slot {
+            min-height: 108px;
+            border-radius: 18px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.94), rgba(226,241,245,0.92));
+            border: 1px solid rgba(111, 160, 173, 0.16);
+            display: grid;
+            place-items: center;
+            padding: 8px;
+            cursor: pointer;
+            transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+        }
+
+        .piece-slot:hover {
+            transform: translateY(-1px);
+        }
+
+        .piece-slot.selected {
+            transform: translateY(-8px);
+            box-shadow:
+                0 18px 26px rgba(85, 123, 135, 0.2),
+                inset 0 2px 0 rgba(255,255,255,0.72);
+            border-color: rgba(234, 106, 83, 0.42);
+            background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(233,245,248,0.98));
+        }
+
+        .piece-slot.used {
+            opacity: 0.34;
+            filter: grayscale(0.45);
+            cursor: default;
+        }
+
+        .piece-slot.replay-focus {
+            transform: translateY(-6px);
+            border-color: rgba(67, 167, 132, 0.5);
+            box-shadow:
+                0 14px 22px rgba(77, 144, 124, 0.22),
+                inset 0 0 0 2px rgba(255,255,255,0.56);
+            background: linear-gradient(180deg, rgba(244,255,251,0.98), rgba(223,245,236,0.98));
+        }
+
+        .piece-slot.replay-focus .piece {
+            transform: translateY(-4px) scale(1.03);
+            filter: drop-shadow(0 10px 14px rgba(73, 137, 118, 0.22));
+        }
+
+        .piece {
+            display: grid;
+            gap: 4px;
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+            transition: transform 0.14s ease, filter 0.14s ease;
+        }
+
+        .piece-slot.selected .piece {
+            transform: translateY(-6px) scale(1.05);
+            filter: drop-shadow(0 12px 16px rgba(104, 132, 142, 0.24));
+        }
+
+        .piece-cell {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            background:
+                radial-gradient(120% 100% at 30% 18%, var(--block-shine), transparent 30%),
+                linear-gradient(180deg, var(--block-fill-top) 0%, var(--block-fill-mid) 54%, var(--block-fill-bottom) 100%);
+            box-shadow:
+                inset 0 0 0 2px rgba(255,255,255,0.22),
+                inset 0 -3px 8px rgba(158, 70, 52, 0.2);
+        }
+
+        .piece-cell.empty {
+            background: transparent;
+            box-shadow: none;
+        }
+
+        .drag-ghost {
+            position: fixed;
+            z-index: 9999;
+            pointer-events: none;
+            display: grid;
+            gap: 4px;
+            filter: drop-shadow(0 10px 18px rgba(143, 87, 70, 0.28));
+            will-change: left, top, transform, opacity;
+            transform-origin: center center;
+        }
+
+        .drag-ghost.magnetic {
+            transition:
+                left 95ms cubic-bezier(0.22, 0.78, 0.2, 1),
+                top 95ms cubic-bezier(0.22, 0.78, 0.2, 1),
+                transform 95ms cubic-bezier(0.22, 0.78, 0.2, 1),
+                filter 95ms cubic-bezier(0.22, 0.78, 0.2, 1);
+            transform: scale(1);
+            filter: drop-shadow(0 14px 24px rgba(160, 92, 72, 0.34));
+        }
+
+        .drag-ghost.rebound {
+            transition:
+                left 160ms cubic-bezier(0.22, 0.78, 0.2, 1),
+                top 160ms cubic-bezier(0.22, 0.78, 0.2, 1),
+                opacity 160ms ease,
+                transform 160ms cubic-bezier(0.22, 0.78, 0.2, 1);
+            transform: scale(0.98);
+        }
+
+        .drag-ghost.invalid-flash {
+            animation: ghost-invalid 0.16s ease;
+        }
+
+        @keyframes ghost-invalid {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-3px); }
+            100% { transform: translateX(0); }
+        }
+
+        .piece-slot.drag-origin {
+            transform: translateY(-4px);
+        }
+
+        .piece-slot.drag-origin .piece {
+            opacity: 0;
+            transform: scale(0.94);
+        }
+
+        .side-panel {
+            padding: 18px;
+            display: grid;
+            gap: 14px;
+        }
+
+        .control-card,
+        .rule-card,
+        .log-card {
+            padding: 16px;
+            border-radius: 22px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.78), rgba(235,245,247,0.9));
+            border: 1px solid rgba(112, 153, 165, 0.16);
+        }
+
+        .card-title {
+            margin: 0 0 12px;
+            font-size: 0.96rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-weight: 900;
+        }
+
+        .form-grid {
+            display: grid;
+            gap: 10px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .field input,
+        .field select,
+        .field button {
+            width: 100%;
+            height: 42px;
+            border-radius: 12px;
+            border: 1px solid rgba(112, 153, 165, 0.18);
+            font: inherit;
+        }
+
+        .field input,
+        .field select {
+            padding: 0 12px;
+            background: rgba(255,255,255,0.9);
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .action-row {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .replay-controls {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .replay-speed {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(112, 153, 165, 0.18);
+            background: rgba(255,255,255,0.9);
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .replay-speed select {
+            flex: 1;
+            min-width: 0;
+            height: 32px;
+            border: none;
+            background: transparent;
+            color: var(--text);
+            font: inherit;
+            font-weight: 900;
+            outline: none;
+        }
+
+        .replay-step {
+            margin-top: 12px;
+            display: grid;
+            gap: 6px;
+            padding: 12px 14px;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.58);
+            border: 1px solid rgba(112, 153, 165, 0.12);
+            color: var(--muted);
+            font-weight: 800;
+        }
+
+        .replay-step strong {
+            color: var(--text);
+        }
+
+        .replay-step-main {
+            color: var(--text);
+            font-weight: 900;
+        }
+
+        .btn {
+            border: none;
+            background: linear-gradient(180deg, var(--accent), var(--accent-strong));
+            color: #fff6ee;
+            font-weight: 900;
+            letter-spacing: 0.02em;
+            box-shadow: 0 12px 18px rgba(181, 92, 72, 0.18);
+            cursor: pointer;
+        }
+
+        .btn.secondary {
+            background: linear-gradient(180deg, #7ca7b6, #5d8693);
+        }
+
+        .btn:active { transform: translateY(1px); }
+
+        .rule-card ul,
+        .log-card ul {
+            margin: 0;
+            padding-left: 18px;
+            color: var(--muted);
+            line-height: 1.55;
+            font-weight: 700;
+        }
+
+        .rule-card strong,
+        .log-card strong {
+            color: var(--text);
+        }
+
+        .seed-meta {
+            display: grid;
+            gap: 6px;
+            font-weight: 800;
+            color: var(--muted);
+            word-break: break-all;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .seed-meta strong {
+            color: var(--text);
+        }
+
+        .history-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .history-summary {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .history-stat {
+            padding: 10px 12px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.58);
+            border: 1px solid rgba(112, 153, 165, 0.12);
+        }
+
+        .history-stat-label {
+            font-size: 0.76rem;
+            color: var(--muted);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            font-weight: 900;
+        }
+
+        .history-stat-value {
+            margin-top: 4px;
+            color: var(--text);
+            font-size: 1.2rem;
+            font-weight: 900;
+        }
+
+        .history-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .history-list {
+            margin-top: 12px;
+            display: grid;
+            gap: 8px;
+        }
+
+        .history-item {
+            display: grid;
+            gap: 4px;
+            padding: 10px 12px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.58);
+            color: var(--muted);
+            font-weight: 800;
+        }
+
+        .history-item-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .history-item-score {
+            color: var(--text);
+            font-size: 1rem;
+            font-weight: 900;
+        }
+
+        .history-item-meta {
+            font-size: 0.82rem;
+            line-height: 1.35;
+            word-break: break-word;
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 18px;
+            border-radius: 24px;
+            background: rgba(52, 28, 15, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .overlay.show { display: flex; }
+
+        .overlay-card {
+            width: min(360px, 100%);
+            background: linear-gradient(180deg, rgba(255,248,229,0.96), rgba(242,225,188,0.98));
+            border-radius: 24px;
+            padding: 20px;
+            text-align: center;
+            color: var(--text);
+        }
+
+        .overlay-card h2 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        .overlay-card p {
+            margin: 10px 0 0;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .final-breakdown {
+            margin-top: 14px;
+            display: grid;
+            gap: 8px;
+            text-align: left;
+        }
+
+        .final-breakdown-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.56);
+            color: var(--muted);
+            font-weight: 800;
+        }
+
+        .final-breakdown-row strong {
+            color: var(--text);
+            font-size: 1.02rem;
+        }
+
+        .final-tip {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.56);
+            text-align: left;
+        }
+
+        .final-tip-label {
+            font-size: 0.8rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-weight: 900;
+        }
+
+        .final-tip-text {
+            margin-top: 6px;
+            color: var(--text);
+            font-weight: 800;
+            line-height: 1.45;
+        }
+
+        .overlay-score {
+            margin: 14px 0;
+            font-size: 2.3rem;
+            font-weight: 900;
+            color: var(--good);
+        }
+
+        .overlay-actions {
+            display: grid;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        @media (max-width: 860px) {
+            .app {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <section class="panel board-panel">
+            <div class="hud">
+                <div class="stat-card">
+                    <div class="stat-label">Score</div>
+                    <div id="score-value" class="stat-value">0</div>
+                    <div id="last-score-note" class="stat-note">等待开局</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Blocks</div>
+                    <div id="blocks-value" class="stat-value">0</div>
+                    <div id="blocks-note" class="stat-note">已消除 0 行</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Time</div>
+                    <div id="time-value" class="stat-value">03:00</div>
+                    <div id="time-note" class="stat-note">每局限时 3 分钟</div>
+                </div>
+            </div>
+
+            <div class="board-streak" aria-label="streak状态">
+                <div id="streak-value" class="board-streak-value">x0</div>
+                <div class="streak-lights" aria-hidden="true">
+                    <span id="streak-light-1" class="streak-light"></span>
+                    <span id="streak-light-2" class="streak-light"></span>
+                    <span id="streak-light-3" class="streak-light"></span>
+                </div>
+            </div>
+
+            <div class="board-wrap">
+                <div id="board"></div>
+                <div id="float-layer" class="float-layer"></div>
+            </div>
+
+            <div class="bottom-bar">
+                <div class="turn-strip">
+                    <div class="pill"><strong id="seed-name">未加载</strong></div>
+                    <div class="pill">难度 <strong id="seed-difficulty">-</strong></div>
+                    <div class="pill"><span id="seed-progress-label">序列进度</span> <strong id="seed-progress">0 / 0</strong></div>
+                </div>
+                <div id="piece-row" class="piece-row"></div>
+            </div>
+
+            <div id="game-over" class="overlay">
+                <div class="overlay-card">
+                    <h2>本局结束</h2>
+                    <div id="final-score" class="overlay-score">0</div>
+                    <p id="final-summary">没有可放置的位置了。</p>
+                    <div class="final-breakdown">
+                        <div class="final-breakdown-row">
+                            <span>通过放置得分</span>
+                            <strong id="final-place-score">0</strong>
+                        </div>
+                        <div class="final-breakdown-row">
+                            <span>通过消除得分</span>
+                            <strong id="final-clear-score">0</strong>
+                        </div>
+                        <div class="final-breakdown-row">
+                            <span>通过 streak 加的分</span>
+                            <strong id="final-streak-bonus">0</strong>
+                        </div>
+                    </div>
+                    <div class="final-tip">
+                        <div class="final-tip-label">优化建议</div>
+                        <div id="final-tip-text" class="final-tip-text">优先把局面整理成更容易连续消行的形状。</div>
+                    </div>
+                    <div class="overlay-actions">
+                        <button id="restart-btn" class="btn">重开当前种子</button>
+                        <button id="next-seed-btn" class="btn secondary">换一个随机种子</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <aside class="panel side-panel">
+            <section class="control-card">
+                <h2 class="card-title">Load Seed</h2>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="seed-pool-select">种子池</label>
+                        <select id="seed-pool-select">
+                            <option value="daily366" selected>每日挑战 366</option>
+                            <option value="normal">正常种子</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="difficulty-select">随机难度</label>
+                        <select id="difficulty-select">
+                            <option value="D7">D7</option>
+                            <option value="D8">D8</option>
+                            <option value="D9">D9</option>
+                            <option value="D10">D10</option>
+                            <option value="D11">D11</option>
+                            <option value="D12">D12</option>
+                            <option value="R13">R13</option>
+                            <option value="R14">R14</option>
+                            <option value="ALL" selected>ALL</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="seed-input">指定种子</label>
+                        <input id="seed-input" type="text" placeholder="如 B_138-V4_B_138_D11_029">
+                    </div>
+                    <div class="field">
+                        <label for="replay-policy-select">模拟算法</label>
+                        <select id="replay-policy-select">
+                            <option value="score_human">普通人</option>
+                            <option value="score_casual">随缘瞎放</option>
+                            <option value="score_chain">S1-分数连消</option>
+                            <option value="score_chain_v2">S2-分数续链</option>
+                            <option value="score_chain_v3" selected>S3-分数组束</option>
+                        </select>
+                    </div>
+                    <div class="action-row">
+                        <button id="load-random-btn" class="btn">随机载入</button>
+                        <button id="load-seed-btn" class="btn secondary">载入指定</button>
+                        <button id="replay-seed-btn" class="btn secondary">开始模拟</button>
+                    </div>
+                    <div class="replay-controls">
+                        <button id="replay-pause-btn" class="btn secondary" disabled>暂停模拟</button>
+                        <button id="replay-step-btn" class="btn secondary" disabled>单步前进</button>
+                        <label class="replay-speed">
+                            <span>模拟速度</span>
+                            <select id="replay-speed-select">
+                                <option value="1800">慢速</option>
+                                <option value="1200" selected>标准</option>
+                                <option value="700">快速</option>
+                                <option value="400">很快</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <section class="log-card">
+                <h2 class="card-title">Current Seed</h2>
+                <div class="seed-meta">
+                    <div>种子名: <strong id="meta-seed">未加载</strong></div>
+                    <div>难度: <strong id="meta-difficulty">-</strong></div>
+                    <div>本局行列消除: <strong id="meta-clears">0</strong></div>
+                    <div>峰值 streak: <strong id="meta-peak-streak">0</strong></div>
+                </div>
+                <div class="seed-meta" style="margin-top:12px;">
+                    <div>模拟平均分: <strong id="meta-avg-score">-</strong></div>
+                    <div>模拟峰值 streak: <strong id="meta-sim-peak-streak">-</strong></div>
+                    <div>平均放置数: <strong id="meta-avg-blocks">-</strong></div>
+                    <div>早死率: <strong id="meta-early-death">-</strong></div>
+                    <div>推荐结论: <strong id="meta-recommendation">-</strong></div>
+                    <div>模拟备注: <strong id="meta-note">-</strong></div>
+                </div>
+                <div class="replay-step">
+                    <div class="replay-step-main" id="replay-step-main">还没有开始模拟</div>
+                    <div>当前步骤: <strong id="replay-step-turn">-</strong></div>
+                    <div>当前块槽位: <strong id="replay-piece-slot">-</strong></div>
+                    <div>本步说明: <strong id="replay-step-detail">-</strong></div>
+                </div>
+            </section>
+
+            <section class="log-card">
+                <div class="history-head">
+                    <h2 class="card-title" style="margin-bottom:0;">History</h2>
+                </div>
+                <div class="history-summary">
+                    <div class="history-stat">
+                        <div class="history-stat-label">局数</div>
+                        <div id="history-count" class="history-stat-value">0</div>
+                    </div>
+                    <div class="history-stat">
+                        <div class="history-stat-label">最高分</div>
+                        <div id="history-best" class="history-stat-value">0</div>
+                    </div>
+                </div>
+                <div class="history-actions">
+                    <button id="export-history-btn" class="btn">导出历史</button>
+                    <button id="clear-history-btn" class="btn secondary">清空历史</button>
+                </div>
+                <div id="history-list" class="history-list"></div>
+            </section>
+        </aside>
+    </div>
+
+    <script>
+        const GRID_SIZE = 8;
+        const SHAPES = {
+            "1111001": [[1]],
+            "1122003": [[1, 1]],
+            "1212003": [[1], [1]],
+            "1222009": [[1, 0], [0, 1]],
+            "1222006": [[0, 1], [1, 0]],
+            "1133007": [[1, 1, 1]],
+            "1313007": [[1], [1], [1]],
+            "1223007": [[0, 1], [1, 1]],
+            "1223013": [[1, 1], [0, 1]],
+            "1223014": [[1, 1], [1, 0]],
+            "1223011": [[1, 0], [1, 1]],
+            "1224015": [[1, 1], [1, 1]],
+            "1234058": [[1, 1, 1], [0, 1, 0]],
+            "1324046": [[1, 0], [1, 1], [1, 0]],
+            "1234023": [[0, 1, 0], [1, 1, 1]],
+            "1324029": [[0, 1], [1, 1], [0, 1]],
+            "1234015": [[0, 0, 1], [1, 1, 1]],
+            "1324053": [[1, 1], [0, 1], [0, 1]],
+            "1234060": [[1, 1, 1], [1, 0, 0]],
+            "1324043": [[1, 0], [1, 0], [1, 1]],
+            "1234039": [[1, 0, 0], [1, 1, 1]],
+            "1324023": [[0, 1], [0, 1], [1, 1]],
+            "1234057": [[1, 1, 1], [0, 0, 1]],
+            "1324058": [[1, 1], [1, 0], [1, 0]],
+            "1234030": [[0, 1, 1], [1, 1, 0]],
+            "1234051": [[1, 1, 0], [0, 1, 1]],
+            "1324045": [[1, 0], [1, 1], [0, 1]],
+            "1324030": [[0, 1], [1, 1], [1, 0]],
+            "1333273": [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+            "1333084": [[0, 0, 1], [0, 1, 0], [1, 0, 0]],
+            "1144015": [[1, 1, 1, 1]],
+            "1414015": [[1], [1], [1], [1]],
+            "1326063": [[1, 1], [1, 1], [1, 1]],
+            "1236063": [[1, 1, 1], [1, 1, 1]],
+            "1155031": [[1, 1, 1, 1, 1]],
+            "1515031": [[1], [1], [1], [1], [1]],
+            "1335079": [[0, 0, 1], [0, 0, 1], [1, 1, 1]],
+            "1335457": [[1, 1, 1], [0, 0, 1], [0, 0, 1]],
+            "1335484": [[1, 1, 1], [1, 0, 0], [1, 0, 0]],
+            "1335295": [[1, 0, 0], [1, 0, 0], [1, 1, 1]],
+            "1339511": [[1, 1, 1], [1, 1, 1], [1, 1, 1]]
+        };
+
+        const boardEl = document.getElementById('board');
+        const pieceRowEl = document.getElementById('piece-row');
+        const scoreValueEl = document.getElementById('score-value');
+        const lastScoreNoteEl = document.getElementById('last-score-note');
+        const streakValueEl = document.getElementById('streak-value');
+        const streakLightEls = [
+            document.getElementById('streak-light-1'),
+            document.getElementById('streak-light-2'),
+            document.getElementById('streak-light-3'),
+        ];
+        const blocksValueEl = document.getElementById('blocks-value');
+        const blocksNoteEl = document.getElementById('blocks-note');
+        const timeValueEl = document.getElementById('time-value');
+        const timeNoteEl = document.getElementById('time-note');
+        const seedNameEl = document.getElementById('seed-name');
+        const seedDifficultyEl = document.getElementById('seed-difficulty');
+        const seedProgressLabelEl = document.getElementById('seed-progress-label');
+        const seedProgressEl = document.getElementById('seed-progress');
+        const metaSeedEl = document.getElementById('meta-seed');
+        const metaDifficultyEl = document.getElementById('meta-difficulty');
+        const metaClearsEl = document.getElementById('meta-clears');
+        const metaPeakStreakEl = document.getElementById('meta-peak-streak');
+        const metaAvgScoreEl = document.getElementById('meta-avg-score');
+        const metaSimPeakStreakEl = document.getElementById('meta-sim-peak-streak');
+        const metaAvgBlocksEl = document.getElementById('meta-avg-blocks');
+        const metaEarlyDeathEl = document.getElementById('meta-early-death');
+        const metaRecommendationEl = document.getElementById('meta-recommendation');
+        const metaNoteEl = document.getElementById('meta-note');
+        const replayStepMainEl = document.getElementById('replay-step-main');
+        const replayStepTurnEl = document.getElementById('replay-step-turn');
+        const replayPieceSlotEl = document.getElementById('replay-piece-slot');
+        const replayStepDetailEl = document.getElementById('replay-step-detail');
+        const seedInputEl = document.getElementById('seed-input');
+        const seedPoolSelectEl = document.getElementById('seed-pool-select');
+        const difficultySelectEl = document.getElementById('difficulty-select');
+        const replayPolicySelectEl = document.getElementById('replay-policy-select');
+        const loadRandomBtnEl = document.getElementById('load-random-btn');
+        const loadSeedBtnEl = document.getElementById('load-seed-btn');
+        const replaySeedBtnEl = document.getElementById('replay-seed-btn');
+        const replayPauseBtnEl = document.getElementById('replay-pause-btn');
+        const replayStepBtnEl = document.getElementById('replay-step-btn');
+        const replaySpeedSelectEl = document.getElementById('replay-speed-select');
+        const gameOverEl = document.getElementById('game-over');
+        const floatLayerEl = document.getElementById('float-layer');
+        const finalScoreEl = document.getElementById('final-score');
+        const finalSummaryEl = document.getElementById('final-summary');
+        const finalPlaceScoreEl = document.getElementById('final-place-score');
+        const finalClearScoreEl = document.getElementById('final-clear-score');
+        const finalStreakBonusEl = document.getElementById('final-streak-bonus');
+        const finalTipTextEl = document.getElementById('final-tip-text');
+        const historyCountEl = document.getElementById('history-count');
+        const historyBestEl = document.getElementById('history-best');
+        const historyListEl = document.getElementById('history-list');
+        const exportHistoryBtnEl = document.getElementById('export-history-btn');
+        const clearHistoryBtnEl = document.getElementById('clear-history-btn');
+        const restartBtnEl = document.getElementById('restart-btn');
+        const nextSeedBtnEl = document.getElementById('next-seed-btn');
+        const HISTORY_STORAGE_KEY = 'score_mode_history_v1';
+        const HISTORY_LIMIT = 60;
+
+        let board = [];
+        let currentSeedCase = null;
+        let selectedPieceId = null;
+        let seqCursor = 0;
+        let pieces = [];
+        let totalScore = 0;
+        let placementScoreTotal = 0;
+        let clearScoreTotal = 0;
+        let streakBonusTotal = 0;
+        let blocksPlaced = 0;
+        let blocksConsumed = 0;
+        let clearsCount = 0;
+        let peakStreak = 0;
+        let activeStreak = 0;
+        let turnsSinceClear = 0;
+        let remainingSeconds = 180;
+        let countdownTimer = null;
+        let gameEnded = false;
+        let runRecorded = false;
+        let previewCells = [];
+        let lineReadyCells = [];
+        let dragState = null;
+        let dragGhost = null;
+        let currentSeedSummary = null;
+        let replayTimer = null;
+        let replayRunning = false;
+        let replayPaused = false;
+        let replayTrace = [];
+        let replayCursor = 0;
+        let replayCurrentPieceSeqIndex = null;
+        let replayCurrentStep = null;
+        let replayOutcomeText = '';
+        let replayResultKey = '';
+        let replayRemainingTime = 0;
+        let replayActionSeconds = 3;
+        const DROP_SNAP_RADIUS = 1;
+        const SNAP_DISTANCE_RATIO = 0.28;
+        const SOFT_SNAP_MS = 95;
+
+        function getReplayDelayMs() {
+            const value = Number(replaySpeedSelectEl?.value || 550);
+            return Number.isFinite(value) && value >= 120 ? value : 550;
+        }
+
+        function getReplayPolicyLabel() {
+            return replayPolicySelectEl?.selectedOptions?.[0]?.textContent || 'S3-分数组束';
+        }
+
+        function formatSecondsLabel(seconds) {
+            const total = Math.max(0, Math.round(Number(seconds) || 0));
+            const mins = Math.floor(total / 60);
+            const secs = total % 60;
+            return `${mins} 分 ${secs} 秒`;
+        }
+
+        function describeReplayResult(resultKey, remainingTime) {
+            if (resultKey === 'TimeUp') return `模拟结束：时间结束，剩余 0 秒`;
+            if (resultKey === 'NoMoves') return `模拟结束：无可放置位置，剩余 ${Math.max(0, Math.round(Number(remainingTime) || 0))} 秒`;
+            if (resultKey === 'ActionLimit') return `模拟结束：达到动作上限，剩余 ${Math.max(0, Math.round(Number(remainingTime) || 0))} 秒`;
+            return `模拟结束：${resultKey || '已结束'}，剩余 ${Math.max(0, Math.round(Number(remainingTime) || 0))} 秒`;
+        }
+
+        function createBoard() {
+            boardEl.innerHTML = '';
+            for (let r = 0; r < GRID_SIZE; r += 1) {
+                for (let c = 0; c < GRID_SIZE; c += 1) {
+                    const cell = document.createElement('button');
+                    cell.type = 'button';
+                    cell.className = 'cell';
+                    cell.dataset.row = String(r);
+                    cell.dataset.col = String(c);
+                    cell.addEventListener('mouseenter', () => showPreview(r, c));
+                    cell.addEventListener('mouseleave', clearPreview);
+                    cell.addEventListener('click', () => tryPlaceSelectedPiece(r, c));
+                    boardEl.appendChild(cell);
+                }
+            }
+        }
+
+        function buildGridFromSeed(seedCase) {
+            const nextBoard = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(0));
+            const initialGrid = seedCase?.initialGrid || Array(GRID_SIZE).fill(0);
+            for (let r = 0; r < GRID_SIZE; r += 1) {
+                const rowBits = initialGrid[r] || 0;
+                for (let c = 0; c < GRID_SIZE; c += 1) {
+                    nextBoard[r][c] = ((rowBits >> (GRID_SIZE - 1 - c)) & 1) ? 1 : 0;
+                }
+            }
+            return nextBoard;
+        }
+
+        function getCellEl(r, c) {
+            return boardEl.children[(r * GRID_SIZE) + c];
+        }
+
+        function renderBoard() {
+            for (let r = 0; r < GRID_SIZE; r += 1) {
+                for (let c = 0; c < GRID_SIZE; c += 1) {
+                    const cell = getCellEl(r, c);
+                    cell.classList.toggle('filled', board[r][c] === 1);
+                }
+            }
+        }
+
+        function makePiece(shapeId, seqIndex) {
+            return { id: crypto.randomUUID(), shapeId, shape: SHAPES[shapeId], seqIndex, used: false };
+        }
+
+        function nextTriplet() {
+            const blockIds = currentSeedCase?.blockIds || [];
+            if (!blockIds.length) return [];
+            const nextPieces = [];
+            for (let i = 0; i < 3; i += 1) {
+                const idx = seqCursor % blockIds.length;
+                nextPieces.push(makePiece(blockIds[idx], seqCursor));
+                seqCursor += 1;
+            }
+            return nextPieces;
+        }
+
+        function renderPieces() {
+            pieceRowEl.innerHTML = '';
+            pieces.forEach((piece, idx) => {
+                const slot = document.createElement('div');
+                slot.className = 'piece-slot';
+                if (piece.used) slot.classList.add('used');
+                if (piece.id === selectedPieceId) slot.classList.add('selected');
+                if (replayCurrentPieceSeqIndex !== null && piece.seqIndex === replayCurrentPieceSeqIndex) slot.classList.add('replay-focus');
+                slot.dataset.slotIndex = String(idx + 1);
+                slot.addEventListener('click', () => {
+                    if (piece.used) return;
+                    if (replayRunning) return;
+                    selectedPieceId = piece.id === selectedPieceId ? null : piece.id;
+                    renderPieces();
+                });
+
+                const shape = piece.shape;
+                const height = shape.length;
+                const width = Math.max(...shape.map((row) => row.length));
+                const pieceEl = document.createElement('div');
+                pieceEl.className = 'piece';
+                pieceEl.style.gridTemplateColumns = `repeat(${width}, 22px)`;
+                pieceEl.style.gridTemplateRows = `repeat(${height}, 22px)`;
+                pieceEl.dataset.pieceId = piece.id;
+
+                for (let r = 0; r < height; r += 1) {
+                    for (let c = 0; c < width; c += 1) {
+                        const block = document.createElement('div');
+                        block.className = 'piece-cell';
+                        if (!shape[r][c]) block.classList.add('empty');
+                        pieceEl.appendChild(block);
+                    }
+                }
+
+                slot.appendChild(pieceEl);
+                pieceEl.addEventListener('mousedown', (event) => {
+                    if (replayRunning) return;
+                    startDragFromPointer(event, piece, pieceEl);
+                });
+                pieceEl.addEventListener('touchstart', (event) => {
+                    if (replayRunning) return;
+                    startDragFromTouch(event, piece, pieceEl);
+                }, { passive: false });
+                pieceRowEl.appendChild(slot);
+            });
+        }
+
+        function canPlace(shape, row, col) {
+            for (let r = 0; r < shape.length; r += 1) {
+                for (let c = 0; c < shape[r].length; c += 1) {
+                    if (!shape[r][c]) continue;
+                    const rr = row + r;
+                    const cc = col + c;
+                    if (rr < 0 || cc < 0 || rr >= GRID_SIZE || cc >= GRID_SIZE) return false;
+                    if (board[rr][cc]) return false;
+                }
+            }
+            return true;
+        }
+
+        function clearPreview() {
+            previewCells.forEach((cell) => cell.classList.remove('preview', 'valid', 'invalid'));
+            previewCells = [];
+            lineReadyCells.forEach((cell) => cell.classList.remove('line-ready'));
+            lineReadyCells = [];
+        }
+
+        function showPreview(row, col) {
+            if (replayRunning) return;
+            clearPreview();
+            const piece = pieces.find((item) => item.id === selectedPieceId && !item.used);
+            if (!piece) return;
+            showPreviewForShape(piece.shape, row, col);
+        }
+
+        function showPreviewForShape(shape, row, col) {
+            const valid = canPlace(shape, row, col);
+            for (let r = 0; r < shape.length; r += 1) {
+                for (let c = 0; c < shape[r].length; c += 1) {
+                    if (!shape[r][c]) continue;
+                    const rr = row + r;
+                    const cc = col + c;
+                    if (rr < 0 || cc < 0 || rr >= GRID_SIZE || cc >= GRID_SIZE) continue;
+                    const cell = getCellEl(rr, cc);
+                    cell.classList.add('preview', valid ? 'valid' : 'invalid');
+                    previewCells.push(cell);
+                }
+            }
+            if (!valid) return;
+
+            const { rows, cols } = projectedRowsAndCols(shape, row, col);
+            const touched = new Set();
+            rows.forEach((rr) => {
+                for (let cc = 0; cc < GRID_SIZE; cc += 1) touched.add(getCellEl(rr, cc));
+            });
+            cols.forEach((cc) => {
+                for (let rr = 0; rr < GRID_SIZE; rr += 1) touched.add(getCellEl(rr, cc));
+            });
+            lineReadyCells = [...touched];
+            lineReadyCells.forEach((cell) => cell.classList.add('line-ready'));
+        }
+
+        function fullRowsAndCols() {
+            const rows = [];
+            const cols = [];
+            for (let r = 0; r < GRID_SIZE; r += 1) {
+                if (board[r].every((value) => value === 1)) rows.push(r);
+            }
+            for (let c = 0; c < GRID_SIZE; c += 1) {
+                let full = true;
+                for (let r = 0; r < GRID_SIZE; r += 1) {
+                    if (board[r][c] !== 1) {
+                        full = false;
+                        break;
+                    }
+                }
+                if (full) cols.push(c);
+            }
+            return { rows, cols };
+        }
+
+        function projectedRowsAndCols(shape, row, col) {
+            if (!canPlace(shape, row, col)) return { rows: [], cols: [] };
+            const nextBoard = board.map((line) => [...line]);
+            for (let r = 0; r < shape.length; r += 1) {
+                for (let c = 0; c < shape[r].length; c += 1) {
+                    if (!shape[r][c]) continue;
+                    nextBoard[row + r][col + c] = 1;
+                }
+            }
+
+            const rows = [];
+            const cols = [];
+            for (let r = 0; r < GRID_SIZE; r += 1) {
+                if (nextBoard[r].every((value) => value === 1)) rows.push(r);
+            }
+            for (let c = 0; c < GRID_SIZE; c += 1) {
+                let full = true;
+                for (let r = 0; r < GRID_SIZE; r += 1) {
+                    if (nextBoard[r][c] !== 1) {
+                        full = false;
+                        break;
+                    }
+                }
+                if (full) cols.push(c);
+            }
+            return { rows, cols };
+        }
+
+        function applyClearAnimation(rows, cols) {
+            const touched = [];
+            for (let r = 0; r < GRID_SIZE; r += 1) {
+                for (let c = 0; c < GRID_SIZE; c += 1) {
+                    if (!rows.includes(r) && !cols.includes(c)) continue;
+                    const cell = getCellEl(r, c);
+                    cell.classList.add('clearing');
+                    touched.push(cell);
+                }
+            }
+            window.setTimeout(() => touched.forEach((cell) => cell.classList.remove('clearing')), 260);
+        }
+
+        function computeClearScore(fillCells, lineCount) {
+            const multiplier = activeStreak > 0 ? activeStreak : 1;
+            const gained = (fillCells + (lineCount * 10)) * multiplier;
+            const nextStreak = activeStreak > 0 ? activeStreak + 1 : 1;
+            return { gained, multiplier, nextStreak };
+        }
+
+        function applyPlacementFlash(cells, duration = 720) {
+            const touched = [];
+            cells.forEach(([r, c]) => {
+                const cell = getCellEl(r, c);
+                if (!cell) return;
+                cell.classList.add('placed-flash');
+                touched.push(cell);
+            });
+            if (!touched.length) return;
+            window.setTimeout(() => touched.forEach((cell) => cell.classList.remove('placed-flash')), duration);
+        }
+
+        function updateStreakStateAfterMiss() {
+            if (activeStreak <= 0) return;
+            turnsSinceClear += 1;
+            if (turnsSinceClear >= 3) {
+                activeStreak = 0;
+                turnsSinceClear = 0;
+            }
+        }
+
+        function getOptimizationTip() {
+            if (clearsCount <= 3) {
+                return '这局清线偏少，优先把零散空位并成接近整行整列的缺口，不要急着把大块塞进角落。';
+            }
+            if (peakStreak <= 2) {
+                return '连消没有续起来，下一局尽量把下一次消除留在 3 步内，宁可少拿一点放置分，也要保住 streak。';
+            }
+            if (streakBonusTotal < clearScoreTotal * 0.4) {
+                return '消除有了，但 streak 加成吃得还不够多。可以多保留一两个“差一格就能消”的位置，方便连续接上。';
+            }
+            if (placementScoreTotal > (clearScoreTotal + streakBonusTotal)) {
+                return '这局主要靠放置分在撑，说明局面整理得还不够主动。可以更早为中段连续清线做准备。';
+            }
+            return '这局节奏已经不错了。想再提分的话，重点是少断 streak，并把每次清线尽量接成连续两到三手。';
+        }
+
+        function updateFinalBreakdown(reasonText) {
+            finalScoreEl.textContent = String(totalScore);
+            finalSummaryEl.textContent = `${reasonText}共放置 ${blocksPlaced} 块，消除 ${clearsCount} 行/列，峰值 streak ${peakStreak}`;
+            finalPlaceScoreEl.textContent = String(placementScoreTotal);
+            finalClearScoreEl.textContent = String(clearScoreTotal);
+            finalStreakBonusEl.textContent = String(streakBonusTotal);
+            finalTipTextEl.textContent = getOptimizationTip();
+        }
+
+        function readHistory() {
+            try {
+                const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function writeHistory(history) {
+            localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history.slice(0, HISTORY_LIMIT)));
+        }
+
+        function renderHistory() {
+            const history = readHistory();
+            historyCountEl.textContent = String(history.length);
+            historyBestEl.textContent = String(history.reduce((best, item) => Math.max(best, Number(item.totalScore) || 0), 0));
+            historyListEl.innerHTML = '';
+
+            if (!history.length) {
+                const empty = document.createElement('div');
+                empty.className = 'history-item';
+                empty.textContent = '还没有历史记录，先打一局。';
+                historyListEl.appendChild(empty);
+                return;
+            }
+
+            history.slice(0, 6).forEach((item) => {
+                const row = document.createElement('div');
+                row.className = 'history-item';
+
+                const top = document.createElement('div');
+                top.className = 'history-item-top';
+                top.innerHTML = `<span>${item.seedName || '未命名种子'}</span><span class="history-item-score">${item.totalScore}</span>`;
+
+                const meta = document.createElement('div');
+                meta.className = 'history-item-meta';
+                meta.textContent = `${item.finishedAt || '-'} · ${item.reason || '结束'} · 清除 ${item.clearsCount} · 峰值 streak ${item.peakStreak}`;
+
+                row.appendChild(top);
+                row.appendChild(meta);
+                historyListEl.appendChild(row);
+            });
+        }
+
+        function buildHistoryEntry(reasonText) {
+            return {
+                finishedAt: new Date().toLocaleString('zh-CN', { hour12: false }),
+                reason: reasonText,
+                seedName: currentSeedCase?.name || '未加载',
+                difficulty: parseDifficulty(currentSeedCase?.name || '-'),
+                totalScore,
+                placementScore: placementScoreTotal,
+                clearScore: clearScoreTotal,
+                streakBonus: streakBonusTotal,
+                blocksPlaced,
+                clearsCount,
+                peakStreak,
+                blocksConsumed,
+                seedLength: currentSeedCase?.blockIds?.length || 0,
+                tip: getOptimizationTip(),
+            };
+        }
+
+        function recordHistory(reasonText) {
+            if (runRecorded) return;
+            const history = readHistory();
+            history.unshift(buildHistoryEntry(reasonText));
+            writeHistory(history);
+            runRecorded = true;
+            renderHistory();
+        }
+
+        function exportHistory() {
+            const history = readHistory();
+            if (!history.length) {
+                updateHud('还没有历史记录可导出');
+                return;
+            }
+            const blob = new Blob([JSON.stringify(history, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `score-mode-history-${Date.now()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            updateHud(`已导出 ${history.length} 局历史`);
+        }
+
+        function clearHistory() {
+            localStorage.removeItem(HISTORY_STORAGE_KEY);
+            renderHistory();
+            updateHud('历史记录已清空');
+        }
+
+        function updateHud(lastMessage = '等待开局') {
+            scoreValueEl.textContent = String(totalScore);
+            lastScoreNoteEl.textContent = lastMessage;
+            streakValueEl.textContent = `x${activeStreak}`;
+            const lightsOn = activeStreak > 0 ? Math.max(0, 3 - turnsSinceClear) : 0;
+            streakLightEls.forEach((el, idx) => el.classList.toggle('on', idx < lightsOn));
+            blocksValueEl.textContent = String(blocksPlaced);
+            blocksNoteEl.textContent = `已消除 ${clearsCount} 行/列`;
+            const mins = Math.floor(Math.max(0, remainingSeconds) / 60);
+            const secs = Math.max(0, remainingSeconds) % 60;
+            timeValueEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            timeNoteEl.textContent = remainingSeconds > 0 ? '每局限时 3 分钟' : '时间到';
+            seedNameEl.textContent = currentSeedCase?.name || '未加载';
+            seedDifficultyEl.textContent = parseDifficulty(currentSeedCase?.name || '');
+            const seedTotal = currentSeedCase?.blockIds?.length || 0;
+            const replayTotal = replayTrace.length || 0;
+            const showingReplayProgress = replayTotal > 0;
+            if (seedProgressLabelEl) seedProgressLabelEl.textContent = showingReplayProgress ? '模拟进度' : '序列进度';
+            seedProgressEl.textContent = showingReplayProgress
+                ? `${Math.min(blocksConsumed, replayTotal)} / ${replayTotal}`
+                : `${Math.min(blocksConsumed, seedTotal)} / ${seedTotal}`;
+            metaSeedEl.textContent = currentSeedCase?.name || '未加载';
+            metaDifficultyEl.textContent = parseDifficulty(currentSeedCase?.name || '-');
+            metaClearsEl.textContent = String(clearsCount);
+            metaPeakStreakEl.textContent = String(peakStreak);
+            metaAvgScoreEl.textContent = currentSeedSummary ? Number(currentSeedSummary.avgScore || 0).toFixed(1) : '-';
+            metaSimPeakStreakEl.textContent = currentSeedSummary ? Number(currentSeedSummary.avgPeakStreak || 0).toFixed(1) : '-';
+            metaAvgBlocksEl.textContent = currentSeedSummary ? Number(currentSeedSummary.avgBlocksPlaced || 0).toFixed(1) : '-';
+            metaEarlyDeathEl.textContent = currentSeedSummary ? `${Math.round(Number(currentSeedSummary.earlyDeathRate || 0) * 100)}%` : '-';
+            metaRecommendationEl.textContent = currentSeedSummary?.recommendation || '-';
+            metaNoteEl.textContent = currentSeedSummary?.note || '-';
+        }
+
+        async function fetchSeedSummary(seedName) {
+            if (!seedName) return null;
+            const resp = await fetch(`/api/seed-summary?name=${encodeURIComponent(seedName)}`, { cache: 'no-store' });
+            if (!resp.ok) return null;
+            return await resp.json();
+        }
+
+        function spawnCenterFloat(text, className, yOffset = 0) {
+            if (!floatLayerEl) return;
+            const node = document.createElement('div');
+            node.className = className;
+            node.textContent = text;
+            node.style.top = `calc(50% + ${yOffset}px)`;
+            floatLayerEl.appendChild(node);
+            window.setTimeout(() => node.remove(), 1100);
+        }
+
+        function stopCountdown() {
+            if (countdownTimer) {
+                window.clearInterval(countdownTimer);
+                countdownTimer = null;
+            }
+        }
+
+        function stopReplay() {
+            if (replayTimer) {
+                window.clearTimeout(replayTimer);
+                replayTimer = null;
+            }
+            replayRunning = false;
+            replayPaused = false;
+            replayCurrentPieceSeqIndex = null;
+            if (replaySeedBtnEl) replaySeedBtnEl.disabled = false;
+            updateReplayControls();
+            renderPieces();
+        }
+
+        function describeReplayStep(step) {
+            if (!step) return '还没有开始模拟';
+            const slotLabel = Number(step.pieceIndex) + 1;
+            if (Number(step.lines) > 0) {
+                const rows = Array.isArray(step.clearedRows) ? step.clearedRows.length : 0;
+                const cols = Array.isArray(step.clearedCols) ? step.clearedCols.length : 0;
+                const clearedText = [];
+                if (rows) clearedText.push(`${rows} 行`);
+                if (cols) clearedText.push(`${cols} 列`);
+                return `第 ${step.turn} 手用第 ${slotLabel} 块，放在 (${Number(step.place[0]) + 1}, ${Number(step.place[1]) + 1})，消除 ${clearedText.join(' + ')}，得 ${step.gained} 分`;
+            }
+            return `第 ${step.turn} 手用第 ${slotLabel} 块，放在 (${Number(step.place[0]) + 1}, ${Number(step.place[1]) + 1})，铺了 ${step.fill} 格，得 ${step.gained} 分`;
+        }
+
+        function updateReplayControls() {
+            if (replayPauseBtnEl) {
+                replayPauseBtnEl.disabled = !(replayRunning || replayPaused);
+                replayPauseBtnEl.textContent = replayPaused ? '继续模拟' : '暂停模拟';
+            }
+            if (replayStepBtnEl) {
+                replayStepBtnEl.disabled = !(replayPaused && replayCursor < replayTrace.length);
+            }
+            replayStepMainEl.textContent = replayCurrentStep
+                ? describeReplayStep(replayCurrentStep)
+                : (replayOutcomeText || '还没有开始模拟');
+            replayStepTurnEl.textContent = replayCurrentStep ? `${replayCurrentStep.turn} / ${replayTrace.length || replayCurrentStep.turn}` : '-';
+            replayPieceSlotEl.textContent = replayCurrentStep ? `第 ${Number(replayCurrentStep.pieceIndex) + 1} 块` : '-';
+            replayStepDetailEl.textContent = replayCurrentStep
+                ? `本步 +${replayCurrentStep.gained}，清 ${replayCurrentStep.lines} 条，累计 ${replayCurrentStep.scoreTotal}`
+                : (replayOutcomeText ? `算法 ${getReplayPolicyLabel()} · 结果 ${replayResultKey || '-'} · 每步按 ${replayActionSeconds} 秒估算` : '-');
+        }
+
+        function handleTimeUp() {
+            if (gameEnded) return;
+            gameEnded = true;
+            stopCountdown();
+            clearPreview();
+            removeDragGhost();
+            dragState = null;
+            updateHud('时间到，本局结束');
+            recordHistory('时间结束');
+            updateFinalBreakdown('时间结束，');
+            gameOverEl.classList.add('show');
+        }
+
+        function startCountdown() {
+            stopCountdown();
+            countdownTimer = window.setInterval(() => {
+                if (gameEnded) {
+                    stopCountdown();
+                    return;
+                }
+                remainingSeconds -= 1;
+                if (remainingSeconds <= 0) {
+                    remainingSeconds = 0;
+                    handleTimeUp();
+                    return;
+                }
+                updateHud(lastScoreNoteEl.textContent || '对局进行中');
+            }, 1000);
+        }
+
+        function commitPlacement(piece, row, col, options = {}) {
+            if (gameEnded || remainingSeconds <= 0) return;
+            let fillCells = 0;
+            const placedCells = [];
+            for (let r = 0; r < piece.shape.length; r += 1) {
+                for (let c = 0; c < piece.shape[r].length; c += 1) {
+                    if (!piece.shape[r][c]) continue;
+                    board[row + r][col + c] = 1;
+                    placedCells.push([row + r, col + c]);
+                    fillCells += 1;
+                }
+            }
+            blocksPlaced += 1;
+            blocksConsumed += 1;
+            placementScoreTotal += fillCells;
+
+            const { rows, cols } = fullRowsAndCols();
+            const lineCount = rows.length + cols.length;
+            let message = `放置 ${fillCells} 格，得 ${fillCells} 分`;
+            let gained = fillCells;
+
+            if (lineCount > 0) {
+                const result = computeClearScore(fillCells, lineCount);
+                gained = result.gained;
+                const baseClearScore = lineCount * 10;
+                const streakBonus = gained - fillCells - baseClearScore;
+                clearScoreTotal += baseClearScore;
+                streakBonusTotal += streakBonus;
+                totalScore += gained;
+                clearsCount += lineCount;
+                applyClearAnimation(rows, cols);
+                rows.forEach((r) => {
+                    for (let c = 0; c < GRID_SIZE; c += 1) board[r][c] = 0;
+                });
+                cols.forEach((c) => {
+                    for (let r = 0; r < GRID_SIZE; r += 1) board[r][c] = 0;
+                });
+                message = `消除 ${lineCount} 行/列，+${gained} 分 (${fillCells + (lineCount * 10)} x${result.multiplier})`;
+                spawnCenterFloat(`+${gained}`, 'score-float', -10);
+                spawnCenterFloat(`STREAK x${result.nextStreak}`, 'streak-float', 28);
+                activeStreak = result.nextStreak;
+                peakStreak = Math.max(peakStreak, activeStreak);
+                turnsSinceClear = 0;
+            } else {
+                totalScore += gained;
+                updateStreakStateAfterMiss();
+            }
+
+            piece.used = true;
+            selectedPieceId = null;
+            clearPreview();
+            renderBoard();
+            applyPlacementFlash(placedCells, options.replay ? 980 : 720);
+
+            if (pieces.every((item) => item.used)) {
+                pieces = nextTriplet();
+            }
+            renderPieces();
+            if (options.replay && Number.isFinite(options.replayRemainingTime)) {
+                remainingSeconds = Math.max(0, Number(options.replayRemainingTime));
+            }
+            updateHud(message);
+            if (!hasAnyMoves()) {
+                gameEnded = true;
+                stopCountdown();
+                showGameOver();
+            }
+        }
+
+        async function fetchSeedReplay(seedName) {
+            if (!seedName) throw new Error('当前没有种子可模拟');
+            const policy = replayPolicySelectEl?.value || 'score_chain_v3';
+            const resp = await fetch(`/api/seed-replay?name=${encodeURIComponent(seedName)}&policy=${encodeURIComponent(policy)}`, { cache: 'no-store' });
+            if (!resp.ok) throw new Error('模拟步骤数据加载失败');
+            return await resp.json();
+        }
+
+        function replayTraceStep(trace, idx) {
+            if (!replayRunning) return;
+            if (!currentSeedCase || idx >= trace.length) {
+                replayCurrentStep = null;
+                clearPreview();
+                replayOutcomeText = describeReplayResult(replayResultKey, replayRemainingTime);
+                stopReplay();
+                updateHud(replayOutcomeText);
+                return;
+            }
+            const step = trace[idx];
+            replayCurrentStep = step;
+            replayCurrentPieceSeqIndex = Number(step.pieceSeqIndex);
+            updateReplayControls();
+            renderPieces();
+            const piece = pieces[Number(step.pieceIndex)];
+            if (!piece || piece.used || piece.shapeId !== step.piece) {
+                replayCurrentPieceSeqIndex = null;
+                clearPreview();
+                stopReplay();
+                updateHud('模拟中断：当前托盘和模拟步骤不一致');
+                return;
+            }
+            const targetRow = Number(step.place[0]);
+            const targetCol = Number(step.place[1]);
+            clearPreview();
+            showPreviewForShape(piece.shape, targetRow, targetCol);
+            const previewMs = Math.max(220, Math.min(780, Math.round(getReplayDelayMs() * 0.42)));
+            replayTimer = window.setTimeout(() => {
+                if (!replayRunning) return;
+                clearPreview();
+                commitPlacement(piece, targetRow, targetCol, {
+                    replay: true,
+                    replayRemainingTime: Number(step.timeLeft),
+                });
+                replayCursor = idx + 1;
+                updateReplayControls();
+                if (!replayRunning) return;
+                const tailMs = Math.max(120, getReplayDelayMs() - previewMs);
+                replayTimer = window.setTimeout(() => replayTraceStep(trace, idx + 1), tailMs);
+            }, previewMs);
+        }
+
+        async function startReplay() {
+            if (!currentSeedCase || replayRunning) return;
+            try {
+                replaySeedBtnEl.disabled = true;
+                replaySeedBtnEl.textContent = '模拟中...';
+                const payload = await fetchSeedReplay(currentSeedCase.name);
+                await resetRun(currentSeedCase);
+                replayTrace = Array.isArray(payload.trace) ? payload.trace : [];
+                replayCursor = 0;
+                replayCurrentStep = null;
+                replayOutcomeText = '';
+                replayResultKey = String(payload.result || '');
+                replayRemainingTime = Number(payload.remainingTime || 0);
+                replayActionSeconds = Number(payload.actionSeconds || 3);
+                remainingSeconds = 180;
+                stopCountdown();
+                replayRunning = true;
+                replayPaused = false;
+                updateReplayControls();
+                updateHud(`开始模拟 ${replayTrace.length} 步落子，算法 ${getReplayPolicyLabel()}，速度 ${replaySpeedSelectEl?.selectedOptions?.[0]?.textContent || '标准'}`);
+                replayTraceStep(replayTrace, 0);
+            } catch (error) {
+                stopReplay();
+                updateHud(error.message || '模拟失败');
+            } finally {
+                replaySeedBtnEl.textContent = '开始模拟';
+                if (!replayRunning) replaySeedBtnEl.disabled = false;
+            }
+        }
+
+        function toggleReplayPause() {
+            if (!replayRunning && !replayPaused) return;
+            if (replayRunning) {
+                replayPaused = true;
+                replayRunning = false;
+                if (replayTimer) {
+                    window.clearTimeout(replayTimer);
+                    replayTimer = null;
+                }
+                updateHud('模拟已暂停');
+            } else if (replayPaused) {
+                replayPaused = false;
+                replayRunning = true;
+                updateHud(`继续模拟，速度 ${replaySpeedSelectEl?.selectedOptions?.[0]?.textContent || '标准'}`);
+                replayTraceStep(replayTrace, replayCursor);
+            }
+            updateReplayControls();
+        }
+
+        function replaySingleStep() {
+            if (!replayPaused || replayCursor >= replayTrace.length) return;
+            const nextStep = replayCursor;
+            replayRunning = true;
+            replayPaused = false;
+            replayTraceStep(replayTrace, nextStep);
+            if (replayTimer) {
+                window.clearTimeout(replayTimer);
+                replayTimer = null;
+            }
+            replayRunning = false;
+            replayPaused = true;
+            updateHud('已执行一步模拟');
+            updateReplayControls();
+        }
+
+        function tryPlaceSelectedPiece(row, col) {
+            if (gameEnded || remainingSeconds <= 0 || replayRunning) return;
+            const piece = pieces.find((item) => item.id === selectedPieceId && !item.used);
+            if (!piece) return;
+            const snap = getSnapPlacement(piece.shape, row, col);
+            if (!snap || !canPlace(piece.shape, snap.r, snap.c)) {
+                updateHud('这里放不下，换个位置试试');
+                return;
+            }
+            commitPlacement(piece, snap.r, snap.c);
+        }
+
+        function hasAnyMoves() {
+            return pieces.some((piece) => {
+                if (piece.used) return false;
+                for (let r = 0; r < GRID_SIZE; r += 1) {
+                    for (let c = 0; c < GRID_SIZE; c += 1) {
+                        if (canPlace(piece.shape, r, c)) return true;
+                    }
+                }
+                return false;
+            });
+        }
+
+        function findNearestPlacement(shape, row, col, radius = DROP_SNAP_RADIUS) {
+            let best = null;
+            let bestDist = Infinity;
+            for (let dr = -radius; dr <= radius; dr += 1) {
+                for (let dc = -radius; dc <= radius; dc += 1) {
+                    const rr = row + dr;
+                    const cc = col + dc;
+                    if (!canPlace(shape, rr, cc)) continue;
+                    const dist = Math.abs(dr) + Math.abs(dc);
+                    if (dist < bestDist) {
+                        bestDist = dist;
+                        best = { r: rr, c: cc };
+                    }
+                }
+            }
+            return best;
+        }
+
+        function getSnapPlacement(shape, row, col) {
+            if (canPlace(shape, row, col)) return { r: row, c: col };
+            return findNearestPlacement(shape, row, col);
+        }
+
+        function createDragGhost(shape) {
+            removeDragGhost();
+            const ghost = document.createElement('div');
+            ghost.className = 'drag-ghost';
+            ghost.dataset.shapeW = String(shape[0].length);
+            ghost.dataset.shapeH = String(shape.length);
+            shape.forEach((line) => {
+                line.forEach((v) => {
+                    const cell = document.createElement('div');
+                    cell.className = v ? 'piece-cell' : 'piece-cell empty';
+                    ghost.appendChild(cell);
+                });
+            });
+            document.body.appendChild(ghost);
+            dragGhost = ghost;
+        }
+
+        function getBoardMetrics() {
+            const first = getCellEl(0, 0)?.getBoundingClientRect();
+            const second = getCellEl(0, 1)?.getBoundingClientRect();
+            const nextRow = getCellEl(1, 0)?.getBoundingClientRect();
+            if (!first) return null;
+            const pitchX = second ? (second.left - first.left) : first.width;
+            const pitchY = nextRow ? (nextRow.top - first.top) : first.height;
+            return {
+                boardRect: boardEl.getBoundingClientRect(),
+                first,
+                cellWidth: first.width,
+                cellHeight: first.height,
+                pitchX,
+                pitchY,
+            };
+        }
+
+        function syncDragGhostSize(metrics) {
+            if (!dragGhost || !metrics) return;
+            dragGhost.style.gridTemplateColumns = `repeat(${dragState.piece.shape[0].length}, ${metrics.cellWidth}px)`;
+            dragGhost.style.gridTemplateRows = `repeat(${dragState.piece.shape.length}, ${metrics.cellHeight}px)`;
+            dragGhost.querySelectorAll('.piece-cell').forEach((cell) => {
+                cell.style.width = `${metrics.cellWidth}px`;
+                cell.style.height = `${metrics.cellHeight}px`;
+                cell.style.borderRadius = `${Math.max(4, Math.round(metrics.cellWidth * 0.2))}px`;
+            });
+        }
+
+        function moveDragGhost(left, top, magnetic = false) {
+            if (!dragGhost) return;
+            dragGhost.classList.remove('rebound');
+            dragGhost.classList.toggle('magnetic', magnetic);
+            dragGhost.style.left = `${left}px`;
+            dragGhost.style.top = `${top}px`;
+        }
+
+        function removeDragGhost() {
+            if (dragGhost?.parentElement) dragGhost.parentElement.removeChild(dragGhost);
+            dragGhost = null;
+        }
+
+        function triggerInvalidDragFeedback() {
+            if (!dragGhost) return;
+            dragGhost.classList.remove('invalid-flash');
+            void dragGhost.offsetWidth;
+            dragGhost.classList.add('invalid-flash');
+            window.setTimeout(() => dragGhost?.classList.remove('invalid-flash'), 180);
+        }
+
+        function pointerToPlacement(clientX, clientY) {
+            const metrics = getBoardMetrics();
+            if (!metrics) return null;
+            const relativeX = clientX - metrics.first.left;
+            const relativeY = clientY - metrics.first.top;
+            const anchorCol = Math.round((relativeX - (metrics.cellWidth / 2)) / metrics.pitchX);
+            const anchorRow = Math.round((relativeY - (metrics.cellHeight / 2)) / metrics.pitchY);
+            const row = anchorRow - dragState.offsetR;
+            const col = anchorCol - dragState.offsetC;
+            return { row, col, metrics };
+        }
+
+        function placementToGhostTopLeft(row, col, metrics) {
+            const anchorCell = getCellEl(row, col)?.getBoundingClientRect();
+            if (anchorCell) {
+                return {
+                    left: anchorCell.left,
+                    top: anchorCell.top,
+                };
+            }
+            return {
+                left: metrics.first.left + col * metrics.pitchX,
+                top: metrics.first.top + row * metrics.pitchY,
+            };
+        }
+
+        function placementCenterDistance(clientX, clientY, snap, metrics) {
+            if (!snap || !dragState) return Infinity;
+            const centerX = metrics.first.left + (snap.c * metrics.pitchX) + (dragState.offsetC * metrics.pitchX) + (metrics.cellWidth / 2);
+            const centerY = metrics.first.top + (snap.r * metrics.pitchY) + (dragState.offsetR * metrics.pitchY) + (metrics.cellHeight / 2);
+            const pointerX = clientX;
+            const pointerY = clientY;
+            return Math.hypot(pointerX - centerX, pointerY - centerY);
+        }
+
+        function updateDragPosition(clientX, clientY) {
+            if (!dragState) return;
+            const placement = pointerToPlacement(clientX, clientY);
+            if (!placement) return;
+            const { row, col, metrics } = placement;
+            syncDragGhostSize(metrics);
+            const rawLeft = clientX - ((dragState.offsetC * metrics.pitchX) + (metrics.cellWidth / 2));
+            const rawTop = clientY - ((dragState.offsetR * metrics.pitchY) + (metrics.cellHeight / 2));
+            const exactValid = canPlace(dragState.piece.shape, row, col);
+            const candidateSnap = exactValid ? { r: row, c: col } : getSnapPlacement(dragState.piece.shape, row, col);
+            const maxSnapDistance = Math.min(metrics.pitchX, metrics.pitchY) * SNAP_DISTANCE_RATIO;
+            const snap = exactValid
+                ? candidateSnap
+                : (placementCenterDistance(clientX, clientY, candidateSnap, metrics) <= maxSnapDistance ? candidateSnap : null);
+            clearPreview();
+            if (snap) {
+                showPreviewForShape(dragState.piece.shape, snap.r, snap.c);
+                const pos = placementToGhostTopLeft(snap.r, snap.c, metrics);
+                moveDragGhost(pos.left, pos.top, true);
+                const snapKey = `${snap.r},${snap.c}`;
+                if (dragState.lastSnapKey !== snapKey && navigator.vibrate) {
+                    try { navigator.vibrate(8); } catch {}
+                }
+                dragState.lastSnapKey = snapKey;
+                dragState.snap = snap;
+            } else {
+                showPreviewForShape(dragState.piece.shape, row, col);
+                moveDragGhost(rawLeft, rawTop, false);
+                dragState.lastSnapKey = '';
+                dragState.snap = null;
+            }
+        }
+
+        function finishDrag(commit) {
+            if (!dragState) return;
+            const { piece, sourceEl } = dragState;
+            const snap = dragState.snap;
+            if (commit && snap && canPlace(piece.shape, snap.r, snap.c)) {
+                if (sourceEl) {
+                    sourceEl.style.opacity = '1';
+                    sourceEl.style.transform = '';
+                    sourceEl.parentElement?.classList.remove('drag-origin');
+                }
+                removeDragGhost();
+                clearPreview();
+                dragState = null;
+                commitPlacement(piece, snap.r, snap.c);
+                return;
+            }
+
+            if (commit) triggerInvalidDragFeedback();
+            const sourceRect = sourceEl?.getBoundingClientRect();
+            if (dragGhost && sourceRect) {
+                dragGhost.classList.add('rebound');
+                dragGhost.classList.remove('magnetic');
+                dragGhost.style.left = `${sourceRect.left}px`;
+                dragGhost.style.top = `${sourceRect.top}px`;
+                dragGhost.style.opacity = '0.9';
+                dragGhost.style.transform = 'scale(0.96)';
+                window.setTimeout(() => {
+                    if (sourceEl) {
+                        sourceEl.style.opacity = '1';
+                        sourceEl.style.transform = '';
+                        sourceEl.parentElement?.classList.remove('drag-origin');
+                    }
+                    removeDragGhost();
+                    clearPreview();
+                    dragState = null;
+                }, 170);
+            } else {
+                if (sourceEl) {
+                    sourceEl.style.opacity = '1';
+                    sourceEl.style.transform = '';
+                    sourceEl.parentElement?.classList.remove('drag-origin');
+                }
+                removeDragGhost();
+                clearPreview();
+                dragState = null;
+            }
+        }
+
+        function onDragMove(event) {
+            updateDragPosition(event.clientX, event.clientY);
+        }
+
+        function onDragUp() {
+            window.removeEventListener('mousemove', onDragMove);
+            window.removeEventListener('mouseup', onDragUp);
+            finishDrag(true);
+        }
+
+        function onTouchMove(event) {
+            if (!dragState) return;
+            const touch = event.touches[0];
+            if (!touch) return;
+            event.preventDefault();
+            updateDragPosition(touch.clientX, touch.clientY);
+        }
+
+        function onTouchEnd() {
+            window.removeEventListener('touchmove', onTouchMove);
+            window.removeEventListener('touchend', onTouchEnd);
+            window.removeEventListener('touchcancel', onTouchEnd);
+            finishDrag(true);
+        }
+
+        function startDrag(piece, sourceEl, clientX, clientY) {
+            if (piece.used) return;
+            const rect = sourceEl.getBoundingClientRect();
+            const pieceWidth = piece.shape[0].length;
+            const pieceHeight = piece.shape.length;
+            const offsetC = Math.max(0, Math.min(pieceWidth - 1, Math.floor(((clientX - rect.left) / rect.width) * pieceWidth)));
+            const offsetR = Math.max(0, Math.min(pieceHeight - 1, Math.floor(((clientY - rect.top) / rect.height) * pieceHeight)));
+            dragState = { piece, sourceEl, offsetR, offsetC, snap: null };
+            selectedPieceId = piece.id;
+            createDragGhost(piece.shape);
+            sourceEl.parentElement?.classList.add('drag-origin');
+            sourceEl.style.opacity = '0';
+            sourceEl.style.transform = 'scale(0.94)';
+            updateDragPosition(clientX, clientY);
+        }
+
+        function startDragFromPointer(event, piece, sourceEl) {
+            event.preventDefault();
+            startDrag(piece, sourceEl, event.clientX, event.clientY);
+            window.addEventListener('mousemove', onDragMove);
+            window.addEventListener('mouseup', onDragUp);
+        }
+
+        function startDragFromTouch(event, piece, sourceEl) {
+            const touch = event.touches[0];
+            if (!touch) return;
+            event.preventDefault();
+            startDrag(piece, sourceEl, touch.clientX, touch.clientY);
+            window.addEventListener('touchmove', onTouchMove, { passive: false });
+            window.addEventListener('touchend', onTouchEnd);
+            window.addEventListener('touchcancel', onTouchEnd);
+        }
+
+        function parseDifficulty(seedName) {
+            const m = String(seedName || '').match(/_(D(E|\d+)|R\d+)_/i);
+            if (!m) return 'Unknown';
+            return m[1].toUpperCase() === 'DE' ? 'Easy' : m[1].toUpperCase();
+        }
+
+        async function fetchRandomSeed() {
+            const diff = difficultySelectEl.value || 'D7';
+            const pool = seedPoolSelectEl?.value || 'normal';
+            const resp = await fetch(`/api/seed/random?difficulty=${encodeURIComponent(diff)}&pool=${encodeURIComponent(pool)}`, { cache: 'no-store' });
+            if (!resp.ok) throw new Error('随机种子加载失败');
+            return await resp.json();
+        }
+
+        async function fetchSpecifiedSeed() {
+            const name = String(seedInputEl.value || '').trim();
+            const pool = seedPoolSelectEl?.value || 'normal';
+            if (!name) throw new Error('先输入种子名');
+            const resp = await fetch(`/api/seed?name=${encodeURIComponent(name)}&pool=${encodeURIComponent(pool)}`, { cache: 'no-store' });
+            if (!resp.ok) {
+                let message = '指定种子不存在';
+                try {
+                    const payload = await resp.json();
+                    if (payload?.error === 'seed not in daily366 pool') {
+                        message = '这个种子不在每日挑战 366 池里';
+                    }
+                } catch (_error) {
+                }
+                throw new Error(message);
+            }
+            return await resp.json();
+        }
+
+        function normalizeSeedCase(data) {
+            return {
+                name: data.name,
+                initialGrid: Array.isArray(data.initialGrid) ? data.initialGrid : [],
+                blockIds: Array.isArray(data.blockIds) ? data.blockIds : []
+            };
+        }
+
+        async function resetRun(seedCase) {
+            stopReplay();
+            stopCountdown();
+            currentSeedCase = normalizeSeedCase(seedCase);
+            currentSeedSummary = await fetchSeedSummary(currentSeedCase?.name || '');
+            replayTrace = [];
+            replayCursor = 0;
+            replayCurrentStep = null;
+            replayCurrentPieceSeqIndex = null;
+            replayOutcomeText = '';
+            replayResultKey = '';
+            replayRemainingTime = 0;
+            replayActionSeconds = 3;
+            board = buildGridFromSeed(currentSeedCase);
+            seqCursor = 0;
+            pieces = nextTriplet();
+            selectedPieceId = null;
+            totalScore = 0;
+            placementScoreTotal = 0;
+            clearScoreTotal = 0;
+            streakBonusTotal = 0;
+            blocksPlaced = 0;
+            blocksConsumed = 0;
+            clearsCount = 0;
+            peakStreak = 0;
+            activeStreak = 0;
+            turnsSinceClear = 0;
+            remainingSeconds = 180;
+            gameEnded = false;
+            runRecorded = false;
+            gameOverEl.classList.remove('show');
+            clearPreview();
+            renderBoard();
+            renderPieces();
+            updateReplayControls();
+            updateHud('新种子已载入');
+            startCountdown();
+        }
+
+        function showGameOver() {
+            gameEnded = true;
+            stopCountdown();
+            recordHistory('无可放置位置');
+            updateFinalBreakdown('');
+            gameOverEl.classList.add('show');
+        }
+
+        async function loadRandomSeed() {
+            try {
+                loadRandomBtnEl.disabled = true;
+                loadRandomBtnEl.textContent = '载入中...';
+                const seedCase = await fetchRandomSeed();
+                await resetRun(seedCase);
+            } catch (error) {
+                updateHud(error.message || '随机种子加载失败');
+            } finally {
+                loadRandomBtnEl.disabled = false;
+                loadRandomBtnEl.textContent = '随机载入';
+            }
+        }
+
+        async function loadSpecifiedSeed() {
+            try {
+                loadSeedBtnEl.disabled = true;
+                loadSeedBtnEl.textContent = '载入中...';
+                const seedCase = await fetchSpecifiedSeed();
+                await resetRun(seedCase);
+            } catch (error) {
+                updateHud(error.message || '指定种子加载失败');
+            } finally {
+                loadSeedBtnEl.disabled = false;
+                loadSeedBtnEl.textContent = '载入指定';
+            }
+        }
+
+        loadRandomBtnEl.addEventListener('click', loadRandomSeed);
+        loadSeedBtnEl.addEventListener('click', loadSpecifiedSeed);
+        replaySeedBtnEl.addEventListener('click', startReplay);
+        replayPauseBtnEl.addEventListener('click', toggleReplayPause);
+        replayStepBtnEl.addEventListener('click', replaySingleStep);
+        restartBtnEl.addEventListener('click', () => {
+            if (currentSeedCase) resetRun(currentSeedCase);
+        });
+        nextSeedBtnEl.addEventListener('click', loadRandomSeed);
+        exportHistoryBtnEl.addEventListener('click', exportHistory);
+        clearHistoryBtnEl.addEventListener('click', clearHistory);
+        seedInputEl.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') loadSpecifiedSeed();
+        });
+        window.addEventListener('blur', () => finishDrag(false));
+
+        board = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(0));
+        createBoard();
+        renderBoard();
+        updateReplayControls();
+        updateHud('加载一个种子开始试玩');
+        renderHistory();
+        loadRandomSeed();
+    </script>
+</body>
+</html>

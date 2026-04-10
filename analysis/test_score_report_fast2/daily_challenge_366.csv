@@ -1,0 +1,3 @@
+seed,difficulty,difficultyRank,runs,avgScore,minScore,maxScore,scoreStd,scoreCV,avgBlocksPlaced,minBlocksPlaced,maxBlocksPlaced,avgPeakStreak,avgClearEvents,avgPlacementScore,avgLineScore,avgStreakBonus,earlyDeathRate,noMoveRate,actionLimitRate,challengeScore,isGoodCandidate,isBadCandidate,recommendation
+B_021-V4_B_021_D7_015,D7,7,2,757.5,703.0,812.0,54.5,0.0719,30.0,30.0,30.0,10.5,11.0,97.0,110.0,550.5,0.0,0.0,1.0,392.912,1,0,连消潜力稳定，适合作为偏竞技向挑战
+B_113-V4_B_113_D11_007,D11,11,2,506.0,367.0,645.0,139.0,0.2747,30.0,30.0,30.0,6.5,12.0,117.0,120.0,269.0,0.0,0.0,1.0,358.758,1,0,整体较稳，但连消上限一般

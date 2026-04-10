@@ -7,11 +7,9 @@ from simulator import (
     DEFAULT_MOLE_MODE,
     MOLE_MODE_CONFIG_FIXED,
     MOLE_MODE_CONFIG_FIXED_UNIFORM30,
-    MOLE_SPAWN_RATE,
     build_seed_mole_plan,
-    load_mole_position_config,
     load_seed_cases,
-    resolve_mole_mode,
+    load_mole_position_config,
     SHAPE_BY_ID,
 )
 
@@ -30,7 +28,6 @@ def main():
     ap.add_argument('--seeds-dir', default='/Users/chase.wang/Documents/New project 13/ExportSeeds')
     ap.add_argument('--out', default='/Users/chase.wang/Documents/New project 13/seed_moles.jsonl')
     ap.add_argument('--mole-mode', default=MOLE_MODE_CONFIG_FIXED_UNIFORM30, choices=[MOLE_MODE_CONFIG_FIXED, MOLE_MODE_CONFIG_FIXED_UNIFORM30, DEFAULT_MOLE_MODE])
-    ap.add_argument('--mole-rate', type=float, default=0.30)
     ap.add_argument('--max-seeds', type=int, default=0, help='0 = all')
     args = ap.parse_args()
 
@@ -39,19 +36,13 @@ def main():
     max_seeds = args.max_seeds if args.max_seeds > 0 else 0
     seed_cases = load_seed_cases(seeds_dir, max_seeds)
     pos_map = load_mole_position_config()
-    use_guardrails, mole_distribution = resolve_mole_mode(args.mole_mode)
+    mole_mode = args.mole_mode
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     count = 0
     with out_path.open('w', encoding='utf-8') as f:
         for seed_case in seed_cases:
-            plan = build_seed_mole_plan(
-                seed_case,
-                args.mole_rate,
-                use_guardrails,
-                mole_distribution,
-                {},
-            )
+            plan = build_seed_mole_plan(seed_case, mole_mode)
             block_ids = seed_case.get('blockIds') or []
             has_mole = plan.get('has_mole') or []
             items = []
